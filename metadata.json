@@ -1,0 +1,6 @@
+{
+  "name": "Apex Circuit",
+  "description": "3D multiplayer car racing game with smart AI bots and private rooms to race with friends.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
