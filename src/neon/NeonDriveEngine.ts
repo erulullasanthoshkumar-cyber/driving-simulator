@@ -403,8 +403,6 @@ export class NeonDriveEngine {
     this.amberFill.position.set(26, 10, -18);
     this.scene.add(this.amberFill);
 
-    this.applyTimeOfDay(this.settings.timeOfDay);
-
     // Subtle 3D GPS destination pillar (hidden until player selects a node on the map)
     this.waypointBeaconMesh = new THREE.Mesh(
       new THREE.CylinderGeometry(1.1, 1.8, 120, 16, 1, true),
@@ -536,6 +534,9 @@ export class NeonDriveEngine {
     this.sparkPoints.frustumCulled = false;
     this.scene.add(this.sparkPoints);
 
+    // Apply initial lighting, fog, and rain visibility after all meshes exist
+    this.applyTimeOfDay(this.settings.timeOfDay);
+
     if (!this.isSoftwareGl) {
       this.postFx = createNeonPostFx(this.renderer, this.scene, this.camera, width, height);
     }
@@ -647,8 +648,8 @@ export class NeonDriveEngine {
       this.renderer.toneMappingExposure = 1.18;
     }
     const showRain = mode === 'rain';
-    this.rainLines.visible = showRain;
-    this.splashMesh.visible = showRain;
+    if (this.rainLines) this.rainLines.visible = showRain;
+    if (this.splashMesh) this.splashMesh.visible = showRain;
   }
 
   setTimeOfDay(mode: TimeOfDay): void {
@@ -1609,12 +1610,12 @@ export class NeonDriveEngine {
 
       ry -= fallSpeed * sp * dt;
 
-      if (ry < 0) {
+      if (ry < this.playerY) {
         rx = this.playerX + (Math.random() - 0.5) * 68 + fx * 14;
-        ry = 14 + Math.random() * 12;
+        ry = this.playerY + 14 + Math.random() * 12;
         rz = this.playerZ + (Math.random() - 0.5) * 68 + fz * 14;
       } else {
-        // Wrap gently around player box as we roam across the 2km city
+        // Wrap gently around player box as we roam across the 6 km world
         const dx = rx - this.playerX;
         const dz = rz - this.playerZ;
         if (dx > 38) rx -= 76;
@@ -1649,7 +1650,7 @@ export class NeonDriveEngine {
       }
       const p = s.age / s.maxAge;
       const sc = s.scale * (0.25 + p * 1.45);
-      this.splashDummy.position.set(s.x, 0.045, s.z);
+      this.splashDummy.position.set(s.x, this.playerY + 0.08, s.z);
       this.splashDummy.scale.set(sc, 1, sc);
       this.splashDummy.rotation.set(0, 0, 0);
       this.splashDummy.updateMatrix();
