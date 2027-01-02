@@ -88,12 +88,21 @@ export const PAINT_FINISHES: PaintFinish[] = [
 
 export type GraphicsQuality = 'auto' | 'high' | 'medium' | 'low';
 
+export type RealismMode = 'accessible' | 'simulation' | 'advanced';
+
+export type VehicleClassId = 'supercar' | 'sedan' | 'suv' | 'truck';
+
 export interface GameSettings {
   quality: GraphicsQuality;
   wetReflections: boolean;
   motionBlur: boolean;
   depthOfField: boolean;
   timeOfDay: TimeOfDay;
+  realismMode: RealismMode;
+  vehicleClass: VehicleClassId;
+  absEnabled: boolean;
+  tcsEnabled: boolean;
+  escEnabled: boolean;
   muted: boolean;
   masterVolume: number; // 0..1
   engineVolume: number; // 0..1
@@ -106,6 +115,11 @@ export const DEFAULT_SETTINGS: GameSettings = {
   motionBlur: true,
   depthOfField: true,
   timeOfDay: 'sunset',
+  realismMode: 'simulation',
+  vehicleClass: 'supercar',
+  absEnabled: true,
+  tcsEnabled: true,
+  escEnabled: true,
   muted: false,
   masterVolume: 0.8,
   engineVolume: 0.7,
@@ -132,7 +146,32 @@ export const EMPTY_CONTROLS: InputControls = {
   dragSteer: 0,
 };
 
-export type TrafficKind = 'taxi' | 'sedan' | 'suv' | 'sports' | 'truck';
+export type TrafficKind =
+  | 'hatchback'
+  | 'sedan'
+  | 'coupe'
+  | 'convertible'
+  | 'wagon'
+  | 'suv'
+  | 'offroad_suv'
+  | 'sports'
+  | 'supercar'
+  | 'pickup'
+  | 'van'
+  | 'taxi'
+  | 'bus'
+  | 'school_bus'
+  | 'coach'
+  | 'truck'
+  | 'semi_truck'
+  | 'tanker'
+  | 'mixer'
+  | 'police'
+  | 'ambulance'
+  | 'fire_engine'
+  | 'motorcycle'
+  | 'bicycle'
+  | 'tractor';
 
 export interface HudSnapshot {
   speedKmh: number;
@@ -155,6 +194,14 @@ export interface HudSnapshot {
   gripUsage: number; // 0..1 tire friction circle saturation
   throttleInput: number;
   brakeInput: number;
+  fuelPct: number; // 0..100
+  tireTempC: number;
+  brakeTempC: number;
+  tireWearPct: number; // 0..100 remaining tread
+  airborne: boolean;
+  windSpeedMs: number;
+  realismMode: RealismMode;
+  vehicleClass: VehicleClassId;
   cameraView: CameraView;
   timeOfDay: TimeOfDay;
   biome: BiomeId;

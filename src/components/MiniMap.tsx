@@ -16,7 +16,7 @@ interface MiniMapProps {
 export function MiniMap({ hud, onOpenFullMap }: MiniMapProps) {
   const terrainDataUrl = useMemo(() => {
     try {
-      return getWorldMapCanvas(512).toDataURL('image/png');
+      return getWorldMapCanvas(768).toDataURL('image/png');
     } catch {
       return '';
     }

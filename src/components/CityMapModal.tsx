@@ -64,7 +64,7 @@ export function CityMapModal({ hud, onClose, onSetWaypoint, onTeleport }: CityMa
 
   const terrainDataUrl = useMemo(() => {
     try {
-      return getWorldMapCanvas(512).toDataURL('image/png');
+      return getWorldMapCanvas(768).toDataURL('image/png');
     } catch {
       return '';
     }

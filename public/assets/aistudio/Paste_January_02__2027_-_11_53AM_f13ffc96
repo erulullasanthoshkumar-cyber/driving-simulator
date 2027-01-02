@@ -1,0 +1,2494 @@
+# Complete NPC Vehicle System for Your Driving Simulator
+
+Your game can include **road vehicles, trains, airplanes, boats, bicycles, industrial vehicles, public transport, and emergency vehicles** to create a realistic living world.
+
+# 1. Complete NPC Vehicle List
+
+| Category | Vehicles |
+|---|---|
+| Passenger cars | Hatchback, Sedan, Coupe, Convertible, Station Wagon |
+| SUVs | Compact SUV, Full Size SUV, Off Road SUV |
+| Performance cars | Sports Car, Supercar, Hypercar |
+| Trucks | Pickup, Box Truck, Semi Truck, Dump Truck, Tanker |
+| Vans | Delivery Van, Cargo Van, Passenger Van |
+| Buses | City Bus, School Bus, Coach, Double Decker Bus, Articulated Bus, Airport Shuttle |
+| Two wheelers | Motorcycle, Scooter, Moped |
+| Light transport | Bicycle, Electric Bicycle, Electric Scooter |
+| Railway | Passenger Train, Freight Train, Metro, Tram, High Speed Train |
+| Aircraft | Passenger Plane, Cargo Plane, Private Jet, Propeller Plane, Helicopter |
+| Emergency | Ambulance, Police Car, Fire Engine |
+| Service | Tow Truck, Garbage Truck, Street Sweeper, Maintenance Van |
+| Construction | Excavator, Bulldozer, Concrete Mixer, Road Roller, Crane |
+| Agriculture | Tractor, Combine Harvester, Agricultural Truck |
+| Water transport | Ferry, Cargo Ship, Fishing Boat, Speedboat |
+| Electric transport | Electric Car, Electric Van, Electric Bus, Electric Motorcycle |
+
+The following sections describe how to implement each category.
+
+# 2. Passenger Cars
+
+## 2.1 Hatchback
+
+Hatchbacks are small vehicles suitable for city traffic.
+
+| Property | Suggested value |
+|---|---|
+| Length | 3.5–4.3 m |
+| Width | 1.6–1.8 m |
+| Height | 1.4–1.6 m |
+| Mass | 900–1,500 kg |
+| Maximum speed | 140–190 km/h |
+| City speed | 25–50 km/h |
+| Highway speed | 80–110 km/h |
+| Acceleration target | 1.5–3 m/s² |
+| Comfortable braking | 2–3.5 m/s² |
+
+### NPC behavior
+
+- Drive through city streets.
+- Enter and leave parking spaces.
+- Follow traffic lights.
+- Stop at pedestrian crossings.
+- Navigate narrow roads.
+- Change lanes when appropriate.
+- Visit residential areas.
+- Yield at intersections.
+
+### Appearance
+
+- Small body.
+- Short rear section.
+- Compact wheels.
+- Different paint colors.
+- Front and rear lights.
+- Visible driver.
+
+**Suggested spawn frequency** — Very common.
+
+## 2.2 Sedan
+
+Sedans are everyday passenger cars used for commuting and family transportation.
+
+| Property | Suggested value |
+|---|---|
+| Length | 4.4–5.1 m |
+| Width | 1.7–1.95 m |
+| Height | 1.4–1.6 m |
+| Mass | 1,200–1,900 kg |
+| Maximum speed | 170–240 km/h |
+| City speed | 30–55 km/h |
+| Highway speed | 90–120 km/h |
+| Acceleration target | 1.5–3 m/s² |
+
+### NPC behavior
+
+- Follow lanes.
+- Overtake slower traffic when permitted.
+- Stop at traffic signals.
+- Merge onto highways.
+- Exit highways.
+- Park in parking lots.
+- Travel between homes and workplaces.
+
+### Appearance
+
+- Four doors.
+- Separate trunk.
+- Front grille.
+- Side mirrors.
+- Interior seats.
+- License plates.
+
+**Suggested spawn frequency** — Very common.
+
+## 2.3 Coupe
+
+Coupes are usually two door passenger cars with a sporty design.
+
+| Property | Suggested value |
+|---|---|
+| Length | 4.0–4.8 m |
+| Width | 1.7–2.0 m |
+| Height | 1.2–1.5 m |
+| Mass | 1,200–1,900 kg |
+| Maximum speed | 180–260 km/h |
+
+### NPC behavior
+
+- Follow normal traffic rules.
+- Use highways.
+- Accelerate moderately or quickly depending on model.
+- Park normally.
+- Appear in shopping districts and residential areas.
+
+**Suggested spawn frequency** — Uncommon.
+
+## 2.4 Convertible
+
+Convertible cars have a roof that can open and close.
+
+### Features
+
+- Animated roof.
+- Driver visible from outside.
+- Optional passenger.
+- Different interior colors.
+- Normal passenger car movement.
+
+### NPC behavior
+
+- Prefer paved roads.
+- Open roof in suitable weather.
+- Close roof during rain when stopped or through a suitable animation.
+- Follow road rules.
+
+**Suggested spawn frequency** — Uncommon.
+
+## 2.5 Station Wagon
+
+Station wagons have larger rear cargo areas.
+
+### NPC behavior
+
+- Family transportation.
+- Shopping trips.
+- Residential driving.
+- Highway travel.
+- Parking.
+
+### Visual features
+
+- Long roof.
+- Large rear windows.
+- Optional roof rack.
+- Rear cargo compartment.
+
+**Suggested spawn frequency** — Common in some regions.
+
+# 3. SUVs and Off Road Vehicles
+
+## 3.1 SUV
+
+SUVs provide larger passenger cabins and higher ground clearance.
+
+| Property | Suggested value |
+|---|---|
+| Length | 4.5–5.3 m |
+| Width | 1.8–2.1 m |
+| Height | 1.6–2.0 m |
+| Mass | 1,600–2,700 kg |
+| Maximum speed | 160–220 km/h |
+| City speed | 25–50 km/h |
+| Highway speed | 80–115 km/h |
+
+### NPC behavior
+
+- Drive in cities and suburbs.
+- Take wider turns.
+- Travel on highways.
+- Slow down on sharp corners.
+- Use suitable rural roads.
+- Require larger parking spaces.
+
+### Visual features
+
+- Tall body.
+- Large tires.
+- Roof rails.
+- Higher suspension.
+- Body roll during turns.
+
+**Suggested spawn frequency** — Common.
+
+## 3.2 Off Road SUV
+
+Designed for rough terrain.
+
+### Suggested capabilities
+
+- High ground clearance.
+- Strong suspension.
+- Reduced speed on rough terrain.
+- Ability to use dirt roads.
+- Larger tires.
+
+### NPC behavior
+
+- Follow designated off road routes.
+- Slow down over obstacles.
+- Adjust speed on steep slopes.
+- Travel through mountain and rural areas.
+
+**Suggested spawn frequency** — Area dependent.
+
+# 4. Sports Cars
+
+## 4.1 Sports Car
+
+| Property | Suggested value |
+|---|---|
+| Length | 4.1–4.9 m |
+| Width | 1.8–2.1 m |
+| Height | 1.1–1.4 m |
+| Mass | 1,200–1,900 kg |
+| Maximum speed | 240–330 km/h |
+| Acceleration target | 2.5–5 m/s² |
+
+### NPC behavior
+
+- Accelerate smoothly and quickly.
+- Follow speed limits.
+- Use passing lanes where permitted.
+- Slow down for curves.
+- Avoid unsuitable terrain.
+
+### Visual features
+
+- Low suspension.
+- Wide tires.
+- Large air intakes.
+- Sport wheels.
+- Optional spoiler.
+- Distinct engine audio.
+
+**Suggested spawn frequency** — Uncommon.
+
+## 4.2 Supercar
+
+| Property | Suggested value |
+|---|---|
+| Length | 4.4–5.0 m |
+| Width | 1.9–2.2 m |
+| Height | 1.1–1.3 m |
+| Maximum speed | 300–400 km/h |
+
+### NPC behavior
+
+- Rare traffic vehicle.
+- Use smooth paved roads.
+- Slow down at steep ramps.
+- Drive normally in urban areas.
+- Appear near luxury districts.
+
+## 4.3 Hypercar
+
+A rare high performance vehicle.
+
+### Features
+
+- Unique body design.
+- Active aerodynamic components if modeled.
+- Distinct lights.
+- Unique sound.
+- Low ground clearance.
+
+### NPC behavior
+
+- Extremely rare spawn.
+- Follow road speed constraints.
+- Use suitable roads.
+- Optional appearance at car events or dealerships.
+
+# 5. Trucks
+
+## 5.1 Pickup Truck
+
+| Property | Suggested value |
+|---|---|
+| Length | 5.0–6.2 m |
+| Width | 1.9–2.2 m |
+| Height | 1.7–2.1 m |
+| Mass | 1,800–3,200 kg |
+| Maximum speed | 150–190 km/h |
+
+### NPC behavior
+
+- Drive in cities and rural areas.
+- Carry cargo.
+- Use construction roads.
+- Accelerate more slowly when loaded.
+- Park in suitable spaces.
+
+### Variations
+
+- Single cabin.
+- Double cabin.
+- Empty cargo bed.
+- Cargo bed with boxes.
+- Covered cargo bed.
+
+## 5.2 Box Truck
+
+Used for transporting goods.
+
+| Property | Suggested value |
+|---|---|
+| Length | 5–10 m |
+| Width | 2.1–2.6 m |
+| Height | 2.8–4.2 m |
+| Typical driving speed | 30–90 km/h |
+
+### NPC behavior
+
+- Follow delivery routes.
+- Stop at warehouses.
+- Pull into loading bays.
+- Reverse into designated spaces.
+- Take wider turns.
+- Maintain larger following distances.
+
+### Visual features
+
+- Large cargo compartment.
+- Rear doors.
+- Side mirrors.
+- Commercial markings.
+- Brake lights.
+
+## 5.3 Semi Truck
+
+A tractor unit pulling a trailer.
+
+| Property | Suggested value |
+|---|---|
+| Total length | 12–19 m |
+| Width | 2.4–2.6 m |
+| Height | 3.5–4.2 m |
+| Loaded mass | Configuration dependent, often 20–40 tonnes |
+| Highway speed | 60–90 km/h |
+
+### NPC behavior
+
+- Follow freight routes.
+- Use appropriate highway lanes.
+- Stop at logistics centers.
+- Slow down before sharp turns.
+- Maintain larger gaps.
+- Avoid narrow streets.
+- Consider trailer movement during turns.
+
+### Trailer types
+
+- Container trailer.
+- Refrigerated trailer.
+- Flatbed trailer.
+- Enclosed trailer.
+- Car transporter.
+- Tank trailer.
+
+### Important simulation feature
+
+The trailer should have its own articulation point.
+
+```text
+ Tractor unit          Trailer
+┌────────────┐     ┌─────────────────────┐
+│   Cabin    ├─────┤    Cargo storage    │
+└──O─────O───┘     └────────────O────O───┘
+```
+
+The trailer should follow the tractor through turns and occupy its actual road space.
+
+## 5.4 Dump Truck
+
+Used at construction sites.
+
+### NPC behavior
+
+- Travel between construction sites and material depots.
+- Stop at designated unloading areas.
+- Raise the dump bed when stationary.
+- Return the bed to its driving position before moving.
+- Drive slowly through work zones.
+
+### Visual features
+
+- Hydraulic dump bed.
+- Warning lights where appropriate.
+- Large tires.
+- Dirt variations.
+
+## 5.5 Concrete Mixer Truck
+
+### NPC behavior
+
+- Drive to construction sites.
+- Follow suitable truck routes.
+- Stop at designated delivery areas.
+- Rotate the mixing drum visually.
+- Return to the depot after delivery.
+
+## 5.6 Fuel Tanker
+
+### NPC behavior
+
+- Follow designated commercial routes.
+- Maintain conservative driving speeds.
+- Stop at delivery locations.
+- Avoid unsuitable narrow roads.
+
+### Visual features
+
+- Cylindrical tank.
+- Rear lights.
+- Commercial markings.
+- Multiple axles.
+
+## 5.7 Car Transporter
+
+A truck carrying cars.
+
+### NPC behavior
+
+- Follow highway routes.
+- Stop at dealerships or distribution centers.
+- Take wide turns.
+- Maintain awareness of full vehicle length.
+
+### Visual features
+
+- Multi level carrier.
+- Several vehicle models as cargo.
+- Secure cargo positions.
+
+# 6. Vans
+
+## 6.1 Delivery Van
+
+| Property | Suggested value |
+|---|---|
+| Length | 4.5–6.5 m |
+| Width | 1.8–2.2 m |
+| Height | 1.8–2.8 m |
+| Mass | 1,700–3,500 kg |
+| City speed | 25–45 km/h |
+
+### NPC behavior
+
+- Travel between delivery points.
+- Pull over at permitted loading zones.
+- Stop for a configurable delivery time.
+- Open rear doors if delivery animation is included.
+- Merge back into traffic.
+- Continue to the next destination.
+
+### Example delivery sequence
+
+```text
+Driving
+   ↓
+Approach delivery zone
+   ↓
+Signal and pull over
+   ↓
+Stop
+   ↓
+Delivery animation
+   ↓
+Close doors
+   ↓
+Yield to traffic
+   ↓
+Continue route
+```
+
+## 6.2 Passenger Van
+
+### NPC behavior
+
+- Carry passengers.
+- Stop at pickup and drop off locations.
+- Follow urban and highway routes.
+- Park in larger spaces.
+
+## 6.3 Airport Shuttle Van
+
+### NPC behavior
+
+- Travel between airport terminals and hotels.
+- Stop at shuttle pickup zones.
+- Wait for passengers.
+- Follow airport access roads.
+
+# 7. Buses
+
+## 7.1 City Bus
+
+| Property | Suggested value |
+|---|---|
+| Length | 9–13 m |
+| Width | 2.4–2.6 m |
+| Height | 2.8–3.5 m |
+| Mass | Approximately 10–18 tonnes depending on model and load |
+| City speed | 20–45 km/h |
+| Acceleration target | 0.7–1.5 m/s² |
+| Comfortable braking | 1–2 m/s² |
+
+### NPC behavior
+
+- Follow predefined bus routes.
+- Stop at bus stations.
+- Open passenger doors.
+- Wait for boarding and exit.
+- Close doors.
+- Check traffic before departure.
+- Use permitted bus lanes.
+- Display route numbers.
+
+### Bus stop behavior
+
+1. Detect the upcoming stop.
+2. Reduce speed.
+3. Move toward the designated stopping position.
+4. Stop completely.
+5. Open doors.
+6. Wait approximately 10–30 seconds as a game setting.
+7. Close doors.
+8. Check surrounding traffic.
+9. Merge safely.
+10. Continue the route.
+
+### Visual features
+
+- Animated doors.
+- Passenger seats.
+- Route display.
+- Destination sign.
+- Interior lights.
+- Air brake sound.
+- Driver character.
+
+## 7.2 School Bus
+
+### NPC behavior
+
+- Follow school routes.
+- Stop at designated pickup points.
+- Open doors.
+- Use appropriate warning signals for the game's region.
+- Coordinate surrounding traffic according to local rules.
+- Depart once boarding is complete.
+
+### Visual features
+
+- Distinct school bus colors.
+- Warning lights.
+- Large mirrors.
+- Passenger seats.
+- Optional stop arm where appropriate.
+
+## 7.3 Intercity Coach
+
+| Property | Suggested value |
+|---|---|
+| Length | 11–15 m |
+| Width | 2.5–2.6 m |
+| Highway speed | 75–100 km/h |
+
+### NPC behavior
+
+- Follow highways.
+- Stop at bus terminals.
+- Visit rest areas.
+- Travel between cities.
+- Slow down on tight roads.
+
+## 7.4 Double Decker Bus
+
+### NPC behavior
+
+- Follow designated city routes.
+- Stop at bus stops.
+- Avoid roads with insufficient vertical clearance.
+- Take wide turns.
+- Reduce speed on curves.
+
+### Visual features
+
+- Two passenger levels.
+- Large windows.
+- Route display.
+- Interior lights.
+
+## 7.5 Articulated Bus
+
+A long bus with a flexible joint.
+
+### NPC behavior
+
+- Follow busy urban routes.
+- Stop at larger bus stops.
+- Use a joint simulation.
+- Consider rear section clearance while turning.
+
+### Visual features
+
+- Flexible center section.
+- Multiple doors.
+- Long passenger cabin.
+
+## 7.6 Airport Shuttle Bus
+
+### NPC behavior
+
+- Travel between terminals and parking areas.
+- Stop at airport shuttle stations.
+- Follow assigned airport roads.
+- Wait for passengers.
+
+# 8. Motorcycles and Scooters
+
+## 8.1 Standard Motorcycle
+
+| Property | Suggested value |
+|---|---|
+| Length | 1.8–2.5 m |
+| Width | 0.7–1.0 m |
+| Mass with rider | Model dependent |
+| Speed | Based on road and motorcycle capability |
+
+### NPC behavior
+
+- Follow lanes.
+- Maintain predictable road positions.
+- Lean into turns.
+- Stop at traffic signals.
+- Use turn indicators.
+- Adjust speed for road conditions.
+
+### Visual features
+
+- Rider model.
+- Helmet.
+- Animated wheels.
+- Suspension movement.
+- Brake light.
+- Lean animation.
+
+## 8.2 Sport Motorcycle
+
+### NPC behavior
+
+- Respond smoothly to acceleration.
+- Lean during turns.
+- Follow traffic rules.
+- Use highways where permitted.
+- Slow down for sharp curves.
+
+## 8.3 Scooter
+
+### NPC behavior
+
+- Travel through city streets.
+- Park in designated spaces.
+- Follow local road rules.
+- Use lower urban speeds.
+
+## 8.4 Electric Motorcycle
+
+### NPC behavior
+
+- Normal motorcycle movement.
+- Quiet motor audio.
+- Smooth acceleration.
+- Optional charging stops.
+
+# 9. Bicycles and Personal Transport
+
+## 9.1 Bicycle
+
+| Property | Suggested value |
+|---|---|
+| Length | 1.7–2 m |
+| Width | 0.5–0.8 m |
+| Typical speed | 10–25 km/h |
+
+### NPC behavior
+
+- Follow bicycle lanes.
+- Stop at signals where required.
+- Yield at crossings.
+- Avoid obstacles.
+- Maintain smooth movement.
+
+### Visual features
+
+- Pedal animation.
+- Rider animation.
+- Wheel rotation.
+- Handlebar steering.
+
+## 9.2 Electric Bicycle
+
+### NPC behavior
+
+- Follow permitted routes.
+- Use smooth acceleration.
+- Reduce speed near pedestrians.
+- Follow local bicycle rules.
+
+## 9.3 Electric Scooter
+
+### NPC behavior
+
+- Travel only in appropriate areas for the game's setting.
+- Slow down near crossings.
+- Park in designated spaces.
+
+# 10. Trains
+
+Trains should have their own movement system because they travel on tracks.
+
+## 10.1 Passenger Train
+
+| Property | Suggested value |
+|---|---|
+| Carriage length | 15–26 m |
+| Width | 2.6–3.2 m |
+| Typical speed | 60–160 km/h depending on route |
+| Movement | Railway tracks |
+| Acceleration | Train dependent |
+
+### NPC behavior
+
+- Follow railway tracks.
+- Stop at stations.
+- Open passenger doors.
+- Wait for boarding.
+- Close doors.
+- Follow railway signals.
+- Slow down at curves.
+- Pass through railway crossings.
+
+### Visual features
+
+- Locomotive.
+- Passenger carriages.
+- Connecting joints.
+- Wheel assemblies.
+- Windows.
+- Headlights.
+- Interior lights.
+
+## 10.2 Freight Train
+
+### NPC behavior
+
+- Follow freight tracks.
+- Pull multiple cargo wagons.
+- Stop at freight terminals.
+- Follow railway signals.
+- Move through crossings.
+- Accelerate and brake gradually.
+
+### Wagon variations
+
+- Container wagon.
+- Coal wagon.
+- Tank wagon.
+- Flat wagon.
+- Covered freight wagon.
+- Car carrying wagon.
+
+### Example train composition
+
+```text
+[Locomotive]
+     |
+[Container Wagon]
+     |
+[Container Wagon]
+     |
+[Freight Wagon]
+     |
+[Freight Wagon]
+     |
+[End Wagon]
+```
+
+Train length should affect crossing clearance and stopping distance.
+
+## 10.3 Metro Train
+
+### NPC behavior
+
+- Follow metro tracks.
+- Stop at frequent stations.
+- Open platform doors where supported.
+- Close doors before departure.
+- Maintain separation from other trains.
+- Travel through tunnels or elevated tracks.
+
+### Visual features
+
+- Interior lighting.
+- Station displays.
+- Door animations.
+- Tunnel lighting effects.
+
+## 10.4 High Speed Train
+
+| Property | Suggested value |
+|---|---|
+| Operating speed | Approximately 200–320 km/h for many high speed systems |
+| Route | Dedicated or suitable railway lines |
+| Movement | Smooth track following |
+
+### NPC behavior
+
+- Follow dedicated tracks.
+- Reduce speed for restrictive sections.
+- Stop at major stations.
+- Maintain appropriate separation.
+- Use grade separated crossings where the railway design requires them.
+
+## 10.5 Tram
+
+### NPC behavior
+
+- Follow tram tracks.
+- Travel through city streets.
+- Stop at tram stops.
+- Open doors.
+- Coordinate with road traffic at intersections.
+- Follow tram signals.
+
+### Visual features
+
+- Connected sections.
+- Passenger doors.
+- Route display.
+- Overhead power connection where appropriate.
+
+## 10.6 Railway Crossing System
+
+Railway crossings are especially valuable for driving gameplay.
+
+### Required objects
+
+- Railway track.
+- Crossing barriers.
+- Warning lights.
+- Warning sound.
+- Road stop lines.
+- Train detection zones.
+- Crossing controller.
+
+### Behavior sequence
+
+```text
+Train approaches crossing
+          ↓
+Warning lights activate
+          ↓
+Warning sound plays
+          ↓
+Barriers lower
+          ↓
+Road traffic stops
+          ↓
+Train passes
+          ↓
+Entire train clears crossing
+          ↓
+Barriers rise
+          ↓
+Road traffic resumes
+```
+
+The controller should account for train speed and length, and keep the crossing closed until the relevant tracks are clear.
+
+# 11. Airplanes
+
+Airplanes require airport ground movement and flight systems.
+
+## 11.1 Commercial Passenger Airplane
+
+| Property | Suggested value |
+|---|---|
+| Length | 30–45 m for a typical narrow body example |
+| Wingspan | Approximately 28–36 m |
+| Height | Approximately 10–13 m |
+| Taxi speed | Often around 10–30 km/h as a game starting range |
+| Cruise speed | Approximately 750–900 km/h |
+| Movement | Airport paths and flight paths |
+
+### NPC behavior
+
+- Spawn or begin at an airport gate.
+- Push back with a tug if modeled.
+- Taxi along taxiways.
+- Wait for runway access.
+- Accelerate for takeoff.
+- Rotate and climb.
+- Follow a flight path.
+- Descend for landing.
+- Land on the runway.
+- Taxi to a gate.
+
+### Visual features
+
+- Landing gear.
+- Rotating engine fans.
+- Navigation lights.
+- Landing lights.
+- Flaps.
+- Aircraft shadow.
+- Passenger windows.
+- Engine sounds.
+
+## 11.2 Cargo Airplane
+
+### NPC behavior
+
+- Use cargo airport areas.
+- Taxi to cargo stands.
+- Wait for loading.
+- Request runway access.
+- Take off.
+- Follow a flight path.
+- Land and return to a cargo stand.
+
+### Visual features
+
+- Cargo doors.
+- Loading vehicles.
+- Large fuselage.
+- Cargo markings.
+
+## 11.3 Private Jet
+
+### NPC behavior
+
+- Use suitable airport gates or stands.
+- Taxi to the runway.
+- Take off.
+- Follow a flight path.
+- Land at a regional airport.
+
+### Visual features
+
+- Smaller cabin.
+- Distinctive paint.
+- Compact passenger windows.
+- Engine audio.
+
+## 11.4 Propeller Airplane
+
+### NPC behavior
+
+- Operate from suitable regional airports.
+- Follow taxiways.
+- Take off and land.
+- Fly lower altitude routes where appropriate.
+- Rotate propellers.
+
+### Visual features
+
+- Propeller animation.
+- Landing gear.
+- Small cabin.
+- Navigation lights.
+
+## 11.5 Helicopter
+
+| Property | Suggested behavior |
+|---|---|
+| Movement | Flight paths and helipads |
+| Main rotor | Animated |
+| Tail rotor | Animated where applicable |
+| Landing | Designated helipads |
+
+### Helicopter types
+
+- News helicopter.
+- Medical helicopter.
+- Rescue helicopter.
+- Passenger helicopter.
+- Utility helicopter.
+- Civilian helicopter.
+
+### NPC behavior
+
+- Take off vertically.
+- Follow assigned flight paths.
+- Hover when required.
+- Descend toward a helipad.
+- Land smoothly.
+- Shut down or idle rotors.
+
+### Visual features
+
+- Rotor animation.
+- Navigation lights.
+- Searchlight for appropriate service missions.
+- Ground shadow.
+- Rotor wash effects when near the ground.
+
+# 12. Airport Traffic System
+
+An airport can contain several NPC vehicle types.
+
+| Vehicle | Responsibility |
+|---|---|
+| Passenger airplane | Passenger flights |
+| Cargo airplane | Freight flights |
+| Helicopter | Helipad operations |
+| Pushback tug | Move aircraft away from gates |
+| Baggage truck | Carry luggage |
+| Airport bus | Transport passengers |
+| Catering truck | Deliver catering supplies |
+| Service van | Airport maintenance |
+| Airport fuel truck | Service aircraft at designated stands |
+| Airport fire engine | Emergency response |
+
+## Airplane state machine
+
+```text
+AtGate
+   ↓
+Pushback
+   ↓
+TaxiToRunway
+   ↓
+HoldShort
+   ↓
+Takeoff
+   ↓
+Climb
+   ↓
+Cruise
+   ↓
+Approach
+   ↓
+Landing
+   ↓
+TaxiToGate
+   ↓
+AtGate
+```
+
+For a driving game with a small map, distant airplanes can follow simplified flight paths while detailed airport operations occur near accessible areas.
+
+# 13. Emergency Vehicles
+
+## 13.1 Ambulance
+
+### NPC behavior
+
+- Normally follow traffic rules.
+- Respond to scripted medical events.
+- Use emergency signals when responding.
+- Coordinate priority at intersections.
+- Stop at hospitals or designated locations.
+
+### Other NPC reactions
+
+- Reduce speed when appropriate.
+- Yield safely.
+- Keep intersections clear.
+- Resume driving after the ambulance passes.
+
+### Visual features
+
+- Emergency lights.
+- Siren audio.
+- Medical markings.
+- Rear doors.
+
+## 13.2 Police Car
+
+### NPC behavior
+
+- Patrol designated roads.
+- Follow normal traffic rules during routine driving.
+- Respond to scripted incidents.
+- Use lights and sirens when appropriate.
+- Stop at designated locations.
+
+### Visual features
+
+- Emergency light bar.
+- Local fictional markings.
+- Radio audio.
+- Headlights and brake lights.
+
+## 13.3 Fire Engine
+
+| Property | Suggested value |
+|---|---|
+| Length | Approximately 7–12 m depending on type |
+| Turning | Wide |
+| Acceleration | Vehicle dependent |
+| Route | Suitable roads and access points |
+
+### NPC behavior
+
+- Travel from fire stations.
+- Respond to scripted incidents.
+- Coordinate emergency priority.
+- Slow down at intersections.
+- Stop at designated incident locations.
+- Return to the station.
+
+### Visual features
+
+- Emergency lights.
+- Equipment compartments.
+- Siren.
+- Ladder animation if modeled.
+
+## 13.4 Rescue Vehicle
+
+### NPC behavior
+
+- Respond to road incidents.
+- Stop at safe service locations.
+- Use appropriate warning lights.
+- Return to a depot.
+
+# 14. Service Vehicles
+
+## 14.1 Tow Truck
+
+### NPC behavior
+
+- Travel to disabled vehicle locations.
+- Stop near the target vehicle.
+- Animate the towing system if supported.
+- Transport the vehicle to a garage.
+- Follow routes suitable for the combined length.
+
+## 14.2 Garbage Truck
+
+### NPC behavior
+
+- Follow collection routes.
+- Stop at designated bins.
+- Animate lifting equipment.
+- Wait during collection.
+- Resume driving.
+
+### Visual features
+
+- Compactor animation.
+- Bin lifting arm.
+- Warning lights where appropriate.
+- Collection sounds.
+
+## 14.3 Street Sweeper
+
+### NPC behavior
+
+- Travel along designated cleaning routes.
+- Drive slowly during cleaning.
+- Rotate brushes.
+- Stop when blocked.
+- Allow normal traffic to pass where permitted.
+
+## 14.4 Road Maintenance Van
+
+### NPC behavior
+
+- Travel to service locations.
+- Stop in designated work areas.
+- Use appropriate warning lights.
+- Remain stationary during work.
+- Return to a service depot.
+
+## 14.5 Postal Vehicle
+
+### NPC behavior
+
+- Follow delivery routes.
+- Stop at delivery points.
+- Wait for delivery duration.
+- Resume driving.
+
+# 15. Construction Vehicles
+
+## 15.1 Excavator
+
+### NPC behavior
+
+- Move within construction zones.
+- Rotate the upper body.
+- Animate the boom and bucket.
+- Perform scripted digging animations.
+- Travel slowly between work positions.
+
+### Main parts
+
+- Tracks or wheels.
+- Cabin.
+- Boom.
+- Arm.
+- Bucket.
+- Rotating upper body.
+
+## 15.2 Bulldozer
+
+### NPC behavior
+
+- Move slowly at construction sites.
+- Push simulated material.
+- Raise and lower the blade.
+- Turn within the work area.
+
+## 15.3 Road Roller
+
+### NPC behavior
+
+- Follow road construction paths.
+- Move slowly.
+- Rotate drums.
+- Reverse at designated endpoints.
+- Avoid normal traffic lanes unless the work area is closed.
+
+## 15.4 Mobile Crane
+
+### NPC behavior
+
+- Travel on suitable roads.
+- Stop at designated work zones.
+- Deploy supports where modeled.
+- Animate the crane boom.
+- Retract equipment before driving.
+
+## 15.5 Forklift
+
+### NPC behavior
+
+- Operate inside warehouses and industrial yards.
+- Pick up designated pallets.
+- Carry cargo along warehouse routes.
+- Lower cargo at assigned positions.
+- Yield at marked crossings.
+
+# 16. Agricultural Vehicles
+
+## 16.1 Tractor
+
+### NPC behavior
+
+- Travel along rural roads.
+- Operate in fields.
+- Pull trailers.
+- Drive at lower speeds.
+- Use suitable roads and farm entrances.
+
+### Visual features
+
+- Large rear wheels.
+- Smaller front wheels where applicable.
+- Cabin.
+- Optional agricultural attachments.
+
+## 16.2 Combine Harvester
+
+### NPC behavior
+
+- Follow field harvesting paths.
+- Move slowly while working.
+- Animate harvesting components.
+- Travel between fields on suitable routes.
+
+## 16.3 Agricultural Truck
+
+### NPC behavior
+
+- Transport crops.
+- Travel between farms and storage facilities.
+- Stop at loading areas.
+- Follow suitable rural routes.
+
+# 17. Water Vehicles
+
+These are useful if your map contains rivers, lakes, harbors or coastal roads.
+
+## 17.1 Ferry
+
+### NPC behavior
+
+- Travel between ferry terminals.
+- Dock at designated locations.
+- Open vehicle ramps where supported.
+- Wait for loading and unloading.
+- Depart along water routes.
+
+### Visual features
+
+- Wake effects.
+- Navigation lights.
+- Vehicle deck.
+- Docking animation.
+
+## 17.2 Cargo Ship
+
+### NPC behavior
+
+- Follow shipping routes.
+- Travel toward ports.
+- Slow down near docks.
+- Dock at cargo terminals.
+- Use simplified movement at long distances.
+
+## 17.3 Fishing Boat
+
+### NPC behavior
+
+- Travel between harbor and fishing areas.
+- Move at suitable water speeds.
+- Stop in designated fishing zones.
+- Return to the harbor.
+
+## 17.4 Speedboat
+
+### NPC behavior
+
+- Follow water paths.
+- Maintain separation.
+- Create wake effects.
+- Slow down near docks.
+
+# 18. Electric Vehicles
+
+Electric vehicles can share body models with other categories.
+
+## Electric car
+
+- Smooth acceleration.
+- Quiet motor.
+- Optional charging behavior.
+- Regenerative braking simulation.
+
+## Electric bus
+
+- Follow bus routes.
+- Stop at charging depots when required by the energy system.
+- Use electric motor sounds.
+- Open passenger doors at stops.
+
+## Electric van
+
+- Deliver packages.
+- Visit charging stations if energy is simulated.
+- Follow normal commercial routes.
+
+## Electric taxi
+
+- Pick up passengers.
+- Drop off passengers.
+- Charge when needed.
+- Return to available status.
+
+# 19. Taxi Vehicles
+
+Taxis can use sedan, hatchback or SUV models.
+
+### NPC behavior
+
+1. Drive toward pickup location.
+2. Signal before pulling over.
+3. Stop in an appropriate position.
+4. Wait for passenger boarding.
+5. Resume driving.
+6. Travel to destination.
+7. Drop off passenger.
+8. Find another trip.
+
+### Taxi states
+
+```text
+Available
+    ↓
+AssignedPickup
+    ↓
+ApproachingPassenger
+    ↓
+Pickup
+    ↓
+Occupied
+    ↓
+DropOff
+    ↓
+Available
+```
+
+### Visual features
+
+- Taxi sign where appropriate.
+- Distinct paint scheme.
+- Availability indicator.
+- Passenger models.
+
+# 20. Vehicle Physics System
+
+Every category needs appropriate movement characteristics.
+
+## 20.1 Mass
+
+Mass influences how vehicles respond to forces.
+
+| Vehicle | Approximate mass |
+|---|---:|
+| Hatchback | 900–1,500 kg |
+| Sedan | 1,200–1,900 kg |
+| SUV | 1,600–2,700 kg |
+| Pickup | 1,800–3,200 kg |
+| Sports car | 1,200–1,900 kg |
+| Van | 1,700–3,500 kg |
+| City bus | 10,000–18,000 kg |
+| Loaded heavy truck | 20,000–40,000 kg |
+
+These are example ranges for game setup. Actual models and configurations vary.
+
+## 20.2 Acceleration
+
+| Vehicle | Suggested comfortable acceleration |
+|---|---:|
+| Hatchback | 1.5–3 m/s² |
+| Sedan | 1.5–3 m/s² |
+| SUV | 1.2–2.5 m/s² |
+| Sports car | 2.5–5 m/s² |
+| Van | 1–2 m/s² |
+| Bus | 0.7–1.5 m/s² |
+| Heavy truck | 0.5–1.2 m/s² |
+
+## 20.3 Braking
+
+| Vehicle | Suggested comfortable deceleration |
+|---|---:|
+| Passenger car | 2–3.5 m/s² |
+| SUV | 2–3 m/s² |
+| Van | 1.8–3 m/s² |
+| Bus | 1–2 m/s² |
+| Heavy truck | 1–2.5 m/s² |
+
+Maximum braking should be modeled separately from normal comfortable braking.
+
+## 20.4 Steering
+
+Steering should account for:
+
+- Vehicle speed.
+- Wheelbase.
+- Steering angle.
+- Road curvature.
+- Tire grip.
+- Trailer articulation.
+- Road slope.
+
+### Low speed steering
+
+- Larger steering angles.
+- Parking maneuvers.
+- Sharp intersection turns.
+
+### High speed steering
+
+- Smaller steering angles.
+- Smooth lane changes.
+- Gradual directional changes.
+
+## 20.5 Suspension
+
+Add:
+
+- Wheel movement.
+- Body roll.
+- Braking dive.
+- Acceleration squat.
+- Bump response.
+- Different suspension stiffness.
+
+# 21. NPC Driving Artificial Intelligence
+
+The AI system should contain several independent modules.
+
+## 21.1 Route Planner
+
+Determines where the vehicle should go.
+
+### Input
+
+- Starting position.
+- Destination.
+- Vehicle type.
+- Road network.
+- Road restrictions.
+
+### Output
+
+- Ordered list of lanes or road segments.
+
+### Features
+
+- A* pathfinding.
+- One way roads.
+- Turn restrictions.
+- Road closures.
+- Vehicle size restrictions.
+- Alternative routes.
+
+## 21.2 Lane Following
+
+The NPC should:
+
+1. Find its current lane.
+2. Identify a point ahead.
+3. Calculate steering.
+4. Follow the lane smoothly.
+5. Adjust look ahead distance according to speed.
+
+## 21.3 Speed Controller
+
+The target speed should consider:
+
+- Posted road speed.
+- Vehicle capability.
+- Traffic ahead.
+- Road curvature.
+- Weather.
+- Intersections.
+- Driver personality.
+
+Example logic
+
+```text
+Target speed = minimum of:
+
+Road speed limit
+Vehicle speed capability
+Cornering speed limit
+Traffic following speed
+Intersection speed limit
+Weather speed limit
+```
+
+## 21.4 Traffic Sensor
+
+The sensor detects:
+
+- Cars ahead.
+- Vehicles behind.
+- Vehicles beside the NPC.
+- Pedestrians.
+- Traffic lights.
+- Stop signs.
+- Road barriers.
+- Railway crossings.
+
+Use a combination of lane occupancy and physical queries where useful.
+
+## 21.5 Following Distance
+
+A simple formula
+
+```text
+Desired gap = Minimum gap + Speed × Time gap
+```
+
+Example
+
+```text
+Speed = 20 m/s
+Time gap = 1.5 seconds
+Minimum gap = 2 meters
+
+Desired gap = 2 + (20 × 1.5)
+Desired gap = 32 meters
+```
+
+Heavy vehicles and poor weather conditions generally need larger gaps.
+
+## 21.6 Lane Change System
+
+Sequence
+
+1. Identify the target lane.
+2. Check lane permissions.
+3. Check front clearance.
+4. Check rear clearance.
+5. Signal.
+6. Reserve a suitable gap if using coordinated traffic.
+7. Move smoothly.
+8. Center the vehicle.
+9. Cancel the signal.
+
+## 21.7 Intersection System
+
+Support
+
+- Traffic lights.
+- Stop signs.
+- Yield signs.
+- Roundabouts.
+- Left turns.
+- Right turns.
+- Straight movement.
+- Pedestrian crossings.
+
+## 21.8 Parking System
+
+Support
+
+- Parallel parking.
+- Forward parking.
+- Reverse parking.
+- Driveways.
+- Loading zones.
+- Bus stops.
+
+# 22. NPC Driver Personalities
+
+Give each road vehicle a driver profile.
+
+| Personality | Behavior |
+|---|---|
+| Cautious | Larger gaps and gradual acceleration |
+| Normal | Moderate acceleration and predictable driving |
+| Confident | Decisive lane changes when conditions allow |
+| Slow | Lower preferred speed |
+| Commercial | Smooth driving and larger turning margins |
+| Experienced | Plans turns early and anticipates traffic |
+
+### Suggested settings
+
+| Setting | Cautious | Normal | Confident |
+|---|---:|---:|---:|
+| Acceleration multiplier | 0.75 | 1.0 | 1.2 |
+| Following time | 2–3 s | 1.5–2 s | 1.2–1.6 s |
+| Lane change frequency | Low | Medium | Higher |
+
+Apply sensible limits to keep traffic believable and predictable.
+
+# 23. NPC State Machine
+
+| State | Responsibility |
+|---|---|
+| Idle | Wait for activation |
+| Driving | Follow route |
+| Following | Maintain gap |
+| Braking | Reduce speed |
+| Stopped | Wait |
+| Turning | Follow turn path |
+| Yielding | Give priority |
+| ChangingLane | Move between lanes |
+| Parking | Enter parking space |
+| Parked | Remain stationary |
+| Merging | Join traffic |
+| BusStop | Serve bus stop |
+| Delivery | Complete delivery |
+| Recovering | Resolve blocked movement |
+
+Trains and aircraft should have additional states suited to their movement systems.
+
+# 24. Traffic Spawning System
+
+## 24.1 Spawn locations
+
+- Highway entrances.
+- Map boundaries.
+- Residential driveways.
+- Parking garages.
+- Bus depots.
+- Railway stations.
+- Freight terminals.
+- Airport gates.
+- Construction sites.
+- Industrial zones.
+- Harbors.
+
+## 24.2 Spawn rules
+
+Before spawning, check
+
+- Valid route.
+- Available space.
+- Vehicle dimensions.
+- Road permissions.
+- Nearby traffic.
+- Player visibility.
+- Spawn frequency limits.
+
+## 24.3 Vehicle distribution
+
+### Example city traffic
+
+| Vehicle | Percentage |
+|---|---:|
+| Sedan | 28% |
+| Hatchback | 22% |
+| SUV | 15% |
+| Van | 10% |
+| Taxi | 8% |
+| Bus | 5% |
+| Motorcycle | 5% |
+| Pickup | 4% |
+| Sports car | 2% |
+| Service vehicle | 1% |
+
+These are example weights for moving road traffic. Schedule trains, aircraft and ships separately through their own route systems.
+
+### Example highway traffic
+
+| Vehicle | Percentage |
+|---|---:|
+| Sedan | 28% |
+| SUV | 24% |
+| Hatchback | 12% |
+| Heavy truck | 15% |
+| Van | 8% |
+| Pickup | 6% |
+| Sports car | 3% |
+| Coach | 2% |
+| Motorcycle | 2% |
+
+# 25. Traffic by Location
+
+| Location | Main NPC vehicles |
+|---|---|
+| City center | Sedans, taxis, buses, vans, motorcycles |
+| Residential area | Hatchbacks, SUVs, sedans, delivery vans |
+| Highway | Sedans, SUVs, trucks, coaches |
+| Industrial area | Trucks, vans, forklifts |
+| Airport | Airplanes, buses, tugs, service vehicles |
+| Railway station | Trains, buses, taxis |
+| Construction site | Excavators, dump trucks, mixers |
+| Farm | Tractors, harvesters, trucks |
+| Harbor | Cargo ships, ferries, trucks |
+| Mountain roads | SUVs, passenger cars, suitable service vehicles |
+| School zone | School buses, cars, bicycles |
+| Hospital | Ambulances, cars, taxis |
+
+# 26. Vehicle Lighting System
+
+Every road vehicle should support applicable lights.
+
+## Headlights
+
+- Low beams.
+- High beams where appropriate.
+- Night operation.
+- Visibility dependent operation.
+
+## Brake lights
+
+Activate during braking.
+
+## Turn indicators
+
+Activate before:
+
+- Turning.
+- Lane changing.
+- Pulling over.
+- Leaving a parking space.
+
+## Hazard lights
+
+Use during appropriate stopped or service situations.
+
+## Reverse lights
+
+Activate when reversing.
+
+## Special lights
+
+- Bus interior lights.
+- Emergency lights.
+- Aircraft navigation lights.
+- Railway headlights.
+- Ship navigation lights.
+- Construction warning lights.
+
+# 27. Vehicle Audio System
+
+Different vehicle categories should have distinct audio.
+
+| Vehicle | Sounds |
+|---|---|
+| Sedan | Engine, tires, indicators |
+| Sports car | Engine acceleration, exhaust |
+| SUV | Engine, suspension |
+| Bus | Diesel or electric motor, doors, air brakes |
+| Truck | Engine, tire noise, air brakes |
+| Motorcycle | Engine, passing sound |
+| Train | Wheels on tracks, horn, doors |
+| Airplane | Engines, takeoff, landing |
+| Helicopter | Main rotor, tail rotor where applicable |
+| Boat | Motor, water movement |
+| Construction vehicle | Engine, hydraulic equipment |
+
+### Audio behavior
+
+- Volume changes with distance.
+- Engine pitch changes with speed and load.
+- Interior and exterior sounds can differ.
+- Passing vehicles can use Doppler effects.
+- Distant vehicles use simplified audio.
+
+# 28. Weather and Time of Day
+
+## Rain
+
+- Reduce preferred speed.
+- Increase following distances.
+- Reduce tire grip.
+- Activate appropriate lights.
+- Add wet road sounds.
+- Add visual spray near vehicles.
+
+## Fog
+
+- Reduce speed according to visibility.
+- Increase gaps.
+- Avoid passing when visibility is insufficient.
+- Use appropriate lights.
+
+## Snow
+
+- Reduce acceleration.
+- Reduce cornering speed.
+- Increase stopping distances.
+- Smooth steering.
+
+## Night
+
+- Enable lights.
+- Change traffic demand.
+- Add illuminated dashboards and bus interiors.
+- Use suitable aircraft and railway lights.
+
+# 29. Vehicle Damage System
+
+For a simulator, you can include different levels of damage.
+
+## Visual damage
+
+- Scratches.
+- Dents.
+- Broken lights.
+- Damaged bumpers.
+- Broken windows where supported.
+
+## Functional damage
+
+- Reduced movement capability.
+- Steering limitations.
+- Reduced acceleration.
+- Stopped vehicle behavior.
+
+## Collision response
+
+NPCs can
+
+1. Brake.
+2. Stop after collision.
+3. Check whether their route is blocked.
+4. Request assistance through a scripted event.
+5. Move to an appropriate stopping location if capable.
+6. Resume the route when possible.
+
+# 30. Suggested Software Architecture
+
+Since you previously asked about the Single Responsibility Principle, organize your NPC system into separate classes.
+
+| Class | Responsibility |
+|---|---|
+| `NPCVehicle` | Coordinates an NPC vehicle |
+| `VehicleData` | Stores vehicle settings |
+| `VehicleController` | Applies movement controls |
+| `TrafficAI` | Chooses road driving actions |
+| `RoutePlanner` | Calculates routes |
+| `LaneFollower` | Follows lane geometry |
+| `TrafficSensor` | Detects surrounding traffic |
+| `SpeedController` | Calculates target speed |
+| `LaneChangeManager` | Coordinates lane changes |
+| `IntersectionManager` | Coordinates intersection access |
+| `TrafficSpawner` | Spawns road vehicles |
+| `VehiclePool` | Reuses vehicle objects |
+| `VehicleLights` | Controls lights |
+| `VehicleAudio` | Controls audio |
+| `VehicleDamage` | Stores and handles damage |
+| `BusRouteController` | Manages bus stops |
+| `TrainController` | Controls train movement |
+| `RailwaySignalManager` | Manages railway signals |
+| `RailwayCrossingManager` | Coordinates road and rail crossings |
+| `AircraftController` | Controls aircraft movement |
+| `AirportManager` | Coordinates airport operations |
+| `BoatController` | Controls water movement |
+| `ServiceVehicleAI` | Manages service tasks |
+| `ConstructionVehicleAI` | Manages construction tasks |
+
+# 31. Suggested Vehicle Class Structure
+
+A general structure could look like this.
+
+```text
+NPC Transport System
+│
+├── Road Vehicles
+│   ├── PassengerCar
+│   │   ├── Hatchback
+│   │   ├── Sedan
+│   │   ├── Coupe
+│   │   ├── SUV
+│   │   └── SportsCar
+│   │
+│   ├── CommercialVehicle
+│   │   ├── Van
+│   │   ├── Pickup
+│   │   ├── Truck
+│   │   └── SemiTruck
+│   │
+│   ├── Bus
+│   │   ├── CityBus
+│   │   ├── SchoolBus
+│   │   └── Coach
+│   │
+│   ├── Motorcycle
+│   ├── Bicycle
+│   └── ServiceVehicle
+│
+├── Railway Vehicles
+│   ├── PassengerTrain
+│   ├── FreightTrain
+│   ├── Metro
+│   └── Tram
+│
+├── Aircraft
+│   ├── PassengerPlane
+│   ├── CargoPlane
+│   ├── PrivateJet
+│   └── Helicopter
+│
+├── Water Vehicles
+│   ├── Ferry
+│   ├── CargoShip
+│   └── Speedboat
+│
+└── Industrial Vehicles
+    ├── Excavator
+    ├── Bulldozer
+    ├── Tractor
+    └── Forklift
+```
+
+# 32. Example Java Vehicle Type Enum
+
+If your game uses Java, you can represent vehicle categories as follows.
+
+```java
+public enum VehicleType {
+
+    // Passenger cars
+    HATCHBACK,
+    SEDAN,
+    COUPE,
+    CONVERTIBLE,
+    STATION_WAGON,
+    SUV,
+    OFF_ROAD_SUV,
+
+    // Performance cars
+    SPORTS_CAR,
+    SUPERCAR,
+    HYPERCAR,
+
+    // Commercial vehicles
+    PICKUP,
+    DELIVERY_VAN,
+    PASSENGER_VAN,
+    BOX_TRUCK,
+    SEMI_TRUCK,
+    DUMP_TRUCK,
+    CONCRETE_MIXER,
+    TANKER,
+    CAR_TRANSPORTER,
+
+    // Buses
+    CITY_BUS,
+    SCHOOL_BUS,
+    COACH,
+    DOUBLE_DECKER_BUS,
+    ARTICULATED_BUS,
+    AIRPORT_BUS,
+
+    // Two wheel vehicles
+    MOTORCYCLE,
+    SPORT_MOTORCYCLE,
+    SCOOTER,
+    BICYCLE,
+    ELECTRIC_BICYCLE,
+    ELECTRIC_SCOOTER,
+
+    // Railway
+    PASSENGER_TRAIN,
+    FREIGHT_TRAIN,
+    METRO,
+    HIGH_SPEED_TRAIN,
+    TRAM,
+
+    // Aircraft
+    PASSENGER_PLANE,
+    CARGO_PLANE,
+    PRIVATE_JET,
+    PROPELLER_PLANE,
+    HELICOPTER,
+
+    // Emergency
+    AMBULANCE,
+    POLICE_CAR,
+    FIRE_ENGINE,
+    RESCUE_VEHICLE,
+
+    // Service
+    TOW_TRUCK,
+    GARBAGE_TRUCK,
+    STREET_SWEEPER,
+    MAINTENANCE_VAN,
+    POSTAL_VEHICLE,
+
+    // Construction
+    EXCAVATOR,
+    BULLDOZER,
+    ROAD_ROLLER,
+    MOBILE_CRANE,
+    FORKLIFT,
+
+    // Agriculture
+    TRACTOR,
+    COMBINE_HARVESTER,
+    AGRICULTURAL_TRUCK,
+
+    // Water
+    FERRY,
+    CARGO_SHIP,
+    FISHING_BOAT,
+    SPEEDBOAT
+}
+```
+
+# 33. Example Java Vehicle Data Class
+
+```java
+public class VehicleData {
+
+    private final String name;
+    private final VehicleType type;
+
+    private final double length;
+    private final double width;
+    private final double height;
+
+    private final double mass;
+    private final double maxSpeed;
+    private final double acceleration;
+    private final double braking;
+
+    public VehicleData(
+            String name,
+            VehicleType type,
+            double length,
+            double width,
+            double height,
+            double mass,
+            double maxSpeed,
+            double acceleration,
+            double braking) {
+
+        this.name = name;
+        this.type = type;
+        this.length = length;
+        this.width = width;
+        this.height = height;
+        this.mass = mass;
+        this.maxSpeed = maxSpeed;
+        this.acceleration = acceleration;
+        this.braking = braking;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public VehicleType getType() {
+        return type;
+    }
+
+    public double getLength() {
+        return length;
+    }
+
+    public double getWidth() {
+        return width;
+    }
+
+    public double getHeight() {
+        return height;
+    }
+
+    public double getMass() {
+        return mass;
+    }
+
+    public double getMaxSpeed() {
+        return maxSpeed;
+    }
+
+    public double getAcceleration() {
+        return acceleration;
+    }
+
+    public double getBraking() {
+        return braking;
+    }
+}
+```
+
+## Example vehicle creation
+
+```java
+public class Main {
+
+    public static void main(String[] args) {
+
+        VehicleData sedan = new VehicleData(
+                "City Sedan",
+                VehicleType.SEDAN,
+                4.7,      // Length in meters
+                1.8,      // Width in meters
+                1.5,      // Height in meters
+                1500,     // Mass in kg
+                50,       // Maximum speed in m/s
+                2.5,      // Acceleration in m/s²
+                3.0       // Comfortable braking in m/s²
+        );
+
+        VehicleData bus = new VehicleData(
+                "City Bus",
+                VehicleType.CITY_BUS,
+                12.0,
+                2.5,
+                3.2,
+                14000,
+                22.2,
+                1.2,
+                1.8
+        );
+
+        VehicleData truck = new VehicleData(
+                "Delivery Truck",
+                VehicleType.BOX_TRUCK,
+                8.0,
+                2.5,
+                3.5,
+                8000,
+                25.0,
+                1.0,
+                2.0
+        );
+
+        System.out.println(sedan.getName());
+        System.out.println(bus.getName());
+        System.out.println(truck.getName());
+    }
+}
+```
+
+For trains, aircraft and boats, add specialized data classes when needed, including carriage connections, wingspan, flight parameters or water movement properties.
+
+# 34. NPC Optimization
+
+A large world may contain hundreds of vehicles.
+
+## 34.1 Distance Based Simulation
+
+| Distance from player | Suggested simulation |
+|---|---|
+| 0–50 m | Detailed physics and AI |
+| 50–150 m | Simplified movement and AI |
+| 150–400 m | Lane based simulation |
+| 400 m and beyond | Abstract simulation or recycling |
+
+Adjust these ranges to camera visibility, map size and hardware.
+
+## 34.2 Level of Detail
+
+Each vehicle can have multiple models.
+
+- LOD 0 — Detailed exterior and interior.
+- LOD 1 — Medium detail.
+- LOD 2 — Simplified body and wheels.
+- LOD 3 — Distant low detail model.
+
+## 34.3 Object Pooling
+
+Reuse inactive vehicles.
+
+```text
+Vehicle leaves active area
+           ↓
+Return to pool
+           ↓
+Reset vehicle state
+           ↓
+Assign new route
+           ↓
+Spawn at valid location
+```
+
+## 34.4 Update Frequency
+
+| System | Example frequency |
+|---|---:|
+| Nearby physics | Every physics step |
+| Nearby sensing | 10–20 Hz |
+| AI decisions | 5–10 Hz |
+| Route planning | When needed |
+| Distant traffic | 1–5 Hz |
+
+# 35. Complete World Simulation Example
+
+Imagine your game has a large open world.
+
+## City
+
+- Sedans.
+- Hatchbacks.
+- SUVs.
+- Buses.
+- Taxis.
+- Delivery vans.
+- Motorcycles.
+- Bicycles.
+- Trams.
+- Ambulances.
+- Garbage trucks.
+
+## Highway
+
+- Sedans.
+- SUVs.
+- Sports cars.
+- Semi trucks.
+- Coaches.
+- Pickups.
+- Delivery trucks.
+
+## Airport
+
+- Passenger airplanes.
+- Cargo airplanes.
+- Private jets.
+- Helicopters.
+- Airport buses.
+- Baggage trucks.
+- Pushback tugs.
+
+## Railway area
+
+- Passenger trains.
+- Freight trains.
+- Metro trains.
+- Railway crossings.
+- Station buses.
+- Taxis.
+
+## Industrial area
+
+- Box trucks.
+- Semi trucks.
+- Tankers.
+- Forklifts.
+- Concrete mixers.
+- Maintenance vehicles.
+
+## Rural area
+
+- Pickups.
+- SUVs.
+- Tractors.
+- Agricultural trucks.
+- Rural buses.
+- Harvesters.
+
+## Construction area
+
+- Excavators.
+- Bulldozers.
+- Dump trucks.
+- Road rollers.
+- Cranes.
+- Concrete mixers.
+
+## Harbor
+
+- Cargo ships.
+- Ferries.
+- Fishing boats.
+- Container trucks.
+- Service vehicles.
+
+# 36. Recommended Vehicle Collection
+
+You do not need to create every vehicle immediately.
+
+## Phase 1 — Basic traffic
+
+| Vehicle | Base models |
+|---|---:|
+| Hatchback | 2 |
+| Sedan | 3 |
+| SUV | 2 |
+| Pickup | 1 |
+| Van | 2 |
+| Bus | 1 |
+| Truck | 1 |
+
+**Total — 12 base models**
+
+## Phase 2 — Advanced road traffic
+
+| Vehicle | Additional models |
+|---|---:|
+| Sports car | 2 |
+| Supercar | 1 |
+| Motorcycle | 2 |
+| School bus | 1 |
+| Coach | 1 |
+| Semi truck | 2 |
+| Taxi | 1 |
+| Ambulance | 1 |
+| Police car | 1 |
+| Fire engine | 1 |
+| Tow truck | 1 |
+| Garbage truck | 1 |
+
+**Additional total — 15 models**
+
+## Phase 3 — Railway and aircraft
+
+| Vehicle | Additional models |
+|---|---:|
+| Passenger train | 1 |
+| Freight locomotive | 1 |
+| Freight wagon types | 3 |
+| Metro | 1 |
+| Tram | 1 |
+| Passenger airplane | 1 |
+| Cargo airplane | 1 |
+| Private jet | 1 |
+| Helicopter | 2 |
+
+**Additional total — 12 models or model types**
+
+## Phase 4 — Industrial and environmental
+
+| Vehicle | Additional models |
+|---|---:|
+| Excavator | 1 |
+| Bulldozer | 1 |
+| Dump truck | 1 |
+| Concrete mixer | 1 |
+| Tractor | 1 |
+| Forklift | 1 |
+| Road roller | 1 |
+| Ferry | 1 |
+| Cargo ship | 1 |
+| Fishing boat | 1 |
+| Speedboat | 1 |
+
+**Additional total — 11 models**
+
+### Combined collection
+
+| Phase | Models or model types |
+|---|---:|
+| Basic traffic | 12 |
+| Advanced road traffic | 15 |
+| Railway and aircraft | 12 |
+| Industrial and environmental | 11 |
+| **Total** | **50** |
+
+# 37. Recommended Development Order
+
+1. Create road lanes and routes.
+2. Implement one NPC car.
+3. Add steering, acceleration and braking.
+4. Add vehicle detection and following distance.
+5. Add traffic lights and intersections.
+6. Add spawning and pooling.
+7. Add buses and bus stops.
+8. Add trucks and trailer movement.
+9. Add lane changing and merging.
+10. Add parking and service vehicles.
+11. Create railway tracks.
+12. Implement trains and railway crossings.
+13. Create airport taxiways and runways.
+14. Add aircraft takeoff, flight and landing.
+15. Add industrial vehicles.
+16. Add water transport if the map supports it.
+17. Add weather, audio and lighting.
+18. Optimize distant simulation.
+
+# 38. Final Feature Checklist
+
+### Road vehicles
+
+- [ ] Cars
+- [ ] SUVs
+- [ ] Sports cars
+- [ ] Trucks
+- [ ] Vans
+- [ ] Buses
+- [ ] Motorcycles
+- [ ] Bicycles
+- [ ] Taxis
+- [ ] Emergency vehicles
+- [ ] Service vehicles
+
+### Railway
+
+- [ ] Passenger trains
+- [ ] Freight trains
+- [ ] Metro trains
+- [ ] High speed trains
+- [ ] Trams
+- [ ] Railway stations
+- [ ] Railway signals
+- [ ] Railway crossings
+- [ ] Train doors
+
+### Aircraft
+
+- [ ] Passenger planes
+- [ ] Cargo planes
+- [ ] Private jets
+- [ ] Propeller planes
+- [ ] Helicopters
+- [ ] Airport gates
+- [ ] Taxiways
+- [ ] Runways
+- [ ] Takeoff
+- [ ] Landing
+- [ ] Flight paths
+
+### World simulation
+
+- [ ] Construction vehicles
+- [ ] Agricultural vehicles
+- [ ] Boats
+- [ ] Ships
+- [ ] Ferries
+- [ ] Vehicle lights
+- [ ] Vehicle sounds
+- [ ] Weather behavior
+- [ ] Traffic personalities
+- [ ] Vehicle damage
+- [ ] Object pooling
+- [ ] Distance based simulation
+
+**My recommendation** is to build the game around five movement systems — road, railway, air, water and specialized industrial movement. Share suitable components such as audio, appearance, scheduling and pooling across them. This will let you add many vehicle models while keeping the AI and movement code manageable.

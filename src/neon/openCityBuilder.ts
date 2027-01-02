@@ -1,8 +1,11 @@
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import {
+  AIRPORT_APRONS,
+  CITY_BUILDINGS,
   CITY_HALF_SIZE,
   CITY_MAP,
+  RAILWAY_POINTS,
   WORLD_SIZE,
   getEdgeDeckY,
   getLandFactor,
@@ -260,14 +263,42 @@ export function buildOpenCity(
   const colors = new Float32Array(posAttr.count * 3);
   const cTmp = new THREE.Color();
 
+  const landEdges = CITY_MAP.edges.filter(
+    (e) => e.tier !== 'bridge' && e.tier !== 'suspension_bridge' && e.tier !== 'tunnel',
+  );
+  const roadClearanceAt = (x: number, z: number): number => {
+    let minC = 999;
+    for (let j = 0; j < landEdges.length; j++) {
+      const e = landEdges[j];
+      const wx = x - e.ax;
+      const wz = z - e.az;
+      const proj = wx * e.dx + wz * e.dz;
+      if (proj < -16 || proj > e.length + 16) continue;
+      const t = Math.max(0, Math.min(1, proj / e.length));
+      const px = e.ax + e.dx * (t * e.length);
+      const pz = e.az + e.dz * (t * e.length);
+      const c = Math.hypot(x - px, z - pz) - e.halfWidth;
+      if (c < minC) minC = c;
+    }
+    return minC;
+  };
+
   for (let i = 0; i < posAttr.count; i++) {
     const x = posAttr.getX(i);
     const z = posAttr.getZ(i);
-    const y = sampleTerrainHeight(x, z);
-    posAttr.setY(i, y);
-
+    let y = sampleTerrainHeight(x, z);
     const land = getLandFactor(x, z);
     const biome = sampleBiome(x, z);
+
+    // Depress terrain slightly inside road corridors so hillsides/sand never poke through pavement
+    if (land >= 0.4) {
+      const rc = roadClearanceAt(x, z);
+      if (rc < 14) {
+        const pull = 1 - smoothstep(-2, 14, rc);
+        y -= pull * 0.48;
+      }
+    }
+    posAttr.setY(i, y);
 
     if (land < 0.29) {
       cTmp.setHex(0x1b3042);
@@ -279,9 +310,16 @@ export function buildOpenCity(
       const rock = smoothstep(14, 42, y);
       cTmp.setHex(0xb8925e).lerp(new THREE.Color(0x915b38), rock);
     } else if (biome === 'mountain') {
-      const rock = smoothstep(42, 78, y);
-      const snow = smoothstep(104, 136, y);
-      cTmp.setHex(0x415c3d).lerp(new THREE.Color(0x636661), rock).lerp(new THREE.Color(0xd5dbe0), snow);
+      if (z > 0) {
+        // Whetstone Mount Chiliad: lush lower pine, rocky grey slopes, crisp summit cap
+        const rock = smoothstep(48, 92, y);
+        const snow = smoothstep(118, 148, y);
+        cTmp.setHex(0x415c3d).lerp(new THREE.Color(0x636661), rock).lerp(new THREE.Color(0xd5dbe0), snow);
+      } else {
+        // Tierra Robada: warm terracotta-brown rocky hills (no snow!)
+        const rock = smoothstep(28, 62, y);
+        cTmp.setHex(0x8c7050).lerp(new THREE.Color(0x8a5b3e), rock);
+      }
     } else if (biome === 'forest') {
       cTmp.setHex(0x365239);
     } else if (biome === 'los_santos') {
@@ -383,6 +421,35 @@ export function buildOpenCity(
       polygonOffsetUnits: -1,
     }),
   );
+  const junctionMat = tMat(
+    new THREE.MeshStandardMaterial({
+      color: 0x262a31,
+      roughness: 0.86,
+      metalness: 0.08,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -2,
+    }),
+  );
+  const apronMat = tMat(
+    new THREE.MeshStandardMaterial({
+      color: 0x454a52,
+      roughness: 0.9,
+      metalness: 0.06,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
+    }),
+  );
+  const crosswalkMat = tMat(
+    new THREE.MeshStandardMaterial({
+      color: 0xdbe1e8,
+      roughness: 0.82,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+    }),
+  );
   const bridgeConcreteMat = tMat(
     new THREE.MeshStandardMaterial({
       color: 0x6f747c,
@@ -395,6 +462,7 @@ export function buildOpenCity(
       color: 0xb83828,
       roughness: 0.48,
       metalness: 0.45,
+      side: THREE.DoubleSide,
     }),
   );
   const steelArchMat = tMat(
@@ -402,6 +470,7 @@ export function buildOpenCity(
       color: 0x525d69,
       roughness: 0.44,
       metalness: 0.72,
+      side: THREE.DoubleSide,
     }),
   );
   const goldTrimMat = tMat(
@@ -428,7 +497,7 @@ export function buildOpenCity(
 
   for (const edge of CITY_MAP.edges) {
     const isBridge = edge.tier === 'bridge' || edge.tier === 'suspension_bridge';
-    const rGeo = tGeo(buildRoadRibbonGeometry(edge, isBridge ? 0.12 : 0.18, isBridge ? 18 : 26));
+    const rGeo = tGeo(buildRoadRibbonGeometry(edge, isBridge ? 0.12 : 0.34, isBridge ? 18 : 24));
     const rMat =
       edge.tier === 'runway'
         ? runwayMat
@@ -448,6 +517,11 @@ export function buildOpenCity(
         rail.castShadow = true;
         rail.receiveShadow = true;
         group.add(rail);
+        // Solid concrete edge curb cap
+        const curbSeg = tGeo(buildBridgeRailGeometry(edge, side, 0.55, 0.15));
+        const curb = new THREE.Mesh(curbSeg, bridgeConcreteMat);
+        curb.position.y = 0.05;
+        group.add(curb);
       }
 
       // Support piers extending down into the water / riverbed
@@ -560,11 +634,18 @@ export function buildOpenCity(
       }
     }
 
-    // Bayside Mountain Tunnel arch shell over the tunnel segment
+    // Bayside Mountain Tunnel arch shell + concrete portal headwalls (correctly arched overhead!)
     if (edge.tier === 'tunnel') {
       const segCount = 12;
-      const archGeo = tGeo(new THREE.CylinderGeometry(edge.halfWidth + 2.2, edge.halfWidth + 2.2, edge.length / segCount + 4, 10, 1, true, 0, Math.PI));
+      const segLen = edge.length / segCount + 4;
+      const archRadius = edge.halfWidth + 2.4;
+      // theta in [-PI/2, +PI/2] gives +Z half-cylinder; rotateX(-PI/2) puts arch cleanly overhead (+Y) running along local Z!
+      const archGeo = tGeo(
+        new THREE.CylinderGeometry(archRadius, archRadius, segLen, 14, 1, true, -Math.PI * 0.5, Math.PI),
+      );
+      archGeo.rotateX(-Math.PI / 2);
       const tunnelMat = tMat(new THREE.MeshStandardMaterial({ color: 0x3b3f45, roughness: 0.9, side: THREE.DoubleSide }));
+      const yaw = -Math.atan2(edge.dx, -edge.dz);
       for (let k = 1; k < segCount - 1; k++) {
         const kt = (k + 0.5) / segCount;
         const cx = edge.ax + edge.dx * (kt * edge.length);
@@ -572,17 +653,54 @@ export function buildOpenCity(
         const cy = getEdgeDeckY(edge, kt);
         const shell = new THREE.Mesh(archGeo, tunnelMat);
         shell.position.set(cx, cy, cz);
-        shell.rotation.y = -Math.atan2(edge.dx, -edge.dz) + Math.PI * 0.5;
-        shell.rotation.z = Math.PI * 0.5;
+        shell.rotation.y = yaw;
         group.add(shell);
+      }
+      // Solid concrete portal walls framing both tunnel mouths
+      const pillarGeo = tGeo(new THREE.BoxGeometry(4.5, 16, 4.2));
+      const lintelGeo = tGeo(new THREE.BoxGeometry(archRadius * 2 + 6, 4.5, 4.5));
+      for (const pt of [1 / segCount, (segCount - 1) / segCount]) {
+        const px = edge.ax + edge.dx * (pt * edge.length);
+        const pz = edge.az + edge.dz * (pt * edge.length);
+        const py = getEdgeDeckY(edge, pt);
+        const portal = new THREE.Group();
+        portal.position.set(px, py, pz);
+        portal.rotation.y = yaw;
+        for (const side of [-1, 1]) {
+          const p = new THREE.Mesh(pillarGeo, bridgeConcreteMat);
+          p.position.set(side * (archRadius + 1.1), 8, 0);
+          portal.add(p);
+        }
+        const lintel = new THREE.Mesh(lintelGeo, bridgeConcreteMat);
+        lintel.position.set(0, archRadius + 1.4, 0);
+        portal.add(lintel);
+        group.add(portal);
       }
     }
 
-    // Streetlights along cities, strip, highways, bridges
-    if (edge.tier === 'city' || edge.tier === 'strip' || edge.tier === 'highway' || isBridge) {
-      const step = edge.tier === 'strip' ? 52 : edge.tier === 'highway' ? 110 : isBridge ? 64 : 78;
+    // Region-scaled street lighting (Section 12): bright & dense in cities/Strip, sparse rural/desert, dark trails!
+    const isRuralOrDesertRoad =
+      edge.tier === 'dirt' ||
+      edge.tier === 'mountain' ||
+      edge.name.includes('Desert') ||
+      edge.name.includes('Canyon') ||
+      edge.name.includes('Red Rock');
+    const isLighted =
+      edge.tier === 'strip' ||
+      edge.tier === 'city' ||
+      isBridge ||
+      (edge.tier === 'highway' && !isRuralOrDesertRoad);
+    if (isLighted) {
+      const step =
+        edge.tier === 'strip'
+          ? 44
+          : edge.tier === 'city'
+            ? 66
+            : isBridge
+              ? 68
+              : 108;
       const angle = Math.atan2(edge.dx, -edge.dz);
-      for (let d = 40; d < edge.length - 35; d += step) {
+      for (let d = 38; d < edge.length - 32; d += step) {
         const t = d / edge.length;
         const cx = edge.ax + edge.dx * d;
         const cz = edge.az + edge.dz * d;
@@ -618,17 +736,149 @@ export function buildOpenCity(
     }
   }
 
-  // Intersection circular pavement caps at every node
-  const nodeCapGeo = tGeo(new THREE.CircleGeometry(15, 16));
+  // ---------- 4B. STATEWIDE RAILWAY LOOP (gravel ballast + wooden ties + twin steel rails) ----------
+  const railBedMat = tMat(new THREE.MeshStandardMaterial({ color: 0x4b4640, roughness: 0.96, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+  const railSteelMat = tMat(new THREE.MeshStandardMaterial({ color: 0x8e959e, roughness: 0.35, metalness: 0.88 }));
+  const railTieMat = tMat(new THREE.MeshStandardMaterial({ color: 0x4a3525, roughness: 0.94 }));
+  const tieMatrices: THREE.Matrix4[] = [];
+  const railMatrices: THREE.Matrix4[] = [];
+  const bedMatrices: THREE.Matrix4[] = [];
+  for (let i = 0; i < RAILWAY_POINTS.length - 1; i++) {
+    const a = RAILWAY_POINTS[i];
+    const b = RAILWAY_POINTS[i + 1];
+    const segLen = Math.hypot(b.x - a.x, b.z - a.z);
+    if (segLen < 1) continue;
+    const dx = (b.x - a.x) / segLen;
+    const dz = (b.z - a.z) / segLen;
+    const nx = -dz;
+    const nz = dx;
+    const yaw = -Math.atan2(dx, -dz);
+    const steps = Math.max(2, Math.ceil(segLen / 18));
+    for (let s = 0; s < steps; s++) {
+      const t0 = s / steps;
+      const t1 = (s + 1) / steps;
+      const tm = (t0 + t1) * 0.5;
+      const mx = a.x + dx * segLen * tm;
+      const mz = a.z + dz * segLen * tm;
+      const my = Math.max(2.6, sampleTerrainHeight(mx, mz)) + 0.24;
+      const chunkLen = segLen / steps + 0.6;
+      tmpE.set(0, yaw, 0);
+      tmpQ.setFromEuler(tmpE);
+      tmpM.compose(new THREE.Vector3(mx, my, mz), tmpQ, new THREE.Vector3(4.6, 0.22, chunkLen));
+      bedMatrices.push(tmpM.clone());
+      for (const side of [-1, 1]) {
+        tmpM.compose(new THREE.Vector3(mx + nx * side * 1.15, my + 0.24, mz + nz * side * 1.15), tmpQ, new THREE.Vector3(0.22, 0.24, chunkLen));
+        railMatrices.push(tmpM.clone());
+      }
+      if (s % 1 === 0) {
+        tmpM.compose(new THREE.Vector3(mx, my + 0.14, mz), tmpQ, new THREE.Vector3(3.4, 0.14, 0.45));
+        tieMatrices.push(tmpM.clone());
+      }
+    }
+  }
+  const railBox = tGeo(new THREE.BoxGeometry(1, 1, 1));
+  if (bedMatrices.length > 0) {
+    const bm = new THREE.InstancedMesh(railBox, railBedMat, bedMatrices.length);
+    bedMatrices.forEach((m, i) => bm.setMatrixAt(i, m));
+    bm.instanceMatrix.needsUpdate = true;
+    group.add(bm);
+  }
+  if (railMatrices.length > 0) {
+    const rm = new THREE.InstancedMesh(railBox, railSteelMat, railMatrices.length);
+    railMatrices.forEach((m, i) => rm.setMatrixAt(i, m));
+    rm.instanceMatrix.needsUpdate = true;
+    group.add(rm);
+  }
+  if (tieMatrices.length > 0) {
+    const tm = new THREE.InstancedMesh(railBox, railTieMat, tieMatrices.length);
+    tieMatrices.forEach((m, i) => tm.setMatrixAt(i, m));
+    tm.instanceMatrix.needsUpdate = true;
+    group.add(tm);
+  }
+
+  // Clean matte intersection caps (no stretched lane stripes) + crosswalk bars + traffic signals at city hubs
+  const nodeCapGeo = tGeo(new THREE.CircleGeometry(14.5, 18));
   nodeCapGeo.rotateX(-Math.PI / 2);
-  const nodeCaps = new THREE.InstancedMesh(nodeCapGeo, asphaltMat, CITY_MAP.nodes.length);
+  const nodeCaps = new THREE.InstancedMesh(nodeCapGeo, junctionMat, CITY_MAP.nodes.length);
+  const cwMatrices: THREE.Matrix4[] = [];
+  const sigPoleMatrices: THREE.Matrix4[] = [];
+  const sigGreenMatrices: THREE.Matrix4[] = [];
+  const sigRedMatrices: THREE.Matrix4[] = [];
   CITY_MAP.nodes.forEach((n, i) => {
-    const ny = Math.max(1.8, sampleTerrainHeight(n.x, n.z)) + 0.22;
+    const ny = Math.max(1.8, sampleTerrainHeight(n.x, n.z)) + 0.36;
     tmpM.compose(new THREE.Vector3(n.x, ny, n.z), new THREE.Quaternion(), tmpS);
     nodeCaps.setMatrixAt(i, tmpM);
+    if (n.kind === 'hub' && (n.region === 'Los Santos' || n.region === 'San Fierro' || n.region === 'Las Venturas')) {
+      for (const ang of [0, Math.PI * 0.5, Math.PI, Math.PI * 1.5]) {
+        const dx = Math.sin(ang);
+        const dz = -Math.cos(ang);
+        const nx = -dz;
+        const nz = dx;
+        for (let s = -2; s <= 2; s++) {
+          tmpE.set(0, -ang, 0);
+          tmpQ.setFromEuler(tmpE);
+          tmpM.compose(
+            new THREE.Vector3(n.x + dx * 13.5 + nx * s * 3.1, ny + 0.04, n.z + dz * 13.5 + nz * s * 3.1),
+            tmpQ,
+            new THREE.Vector3(1.5, 0.05, 3.8),
+          );
+          cwMatrices.push(tmpM.clone());
+        }
+        // Overhead traffic signal poles at opposite corners
+        if (ang === 0 || ang === Math.PI) {
+          tmpE.set(0, -ang, 0);
+          tmpQ.setFromEuler(tmpE);
+          const px = n.x + dx * 15 + nx * 13;
+          const pz = n.z + dz * 15 + nz * 13;
+          tmpM.compose(new THREE.Vector3(px, ny + 3.4, pz), tmpQ, new THREE.Vector3(0.32, 6.8, 0.32));
+          sigPoleMatrices.push(tmpM.clone());
+          tmpM.compose(new THREE.Vector3(px - nx * 2.1, ny + 6.4, pz - nz * 2.1), tmpQ, new THREE.Vector3(4.2, 0.28, 0.28));
+          sigPoleMatrices.push(tmpM.clone());
+          const lightMatList = ang === 0 ? sigGreenMatrices : sigRedMatrices;
+          tmpM.compose(new THREE.Vector3(px - nx * 3.2, ny + 6.0, pz - nz * 3.2), tmpQ, new THREE.Vector3(0.55, 0.55, 0.55));
+          lightMatList.push(tmpM.clone());
+        }
+      }
+    }
   });
   nodeCaps.instanceMatrix.needsUpdate = true;
   group.add(nodeCaps);
+  if (cwMatrices.length > 0) {
+    const cwInst = new THREE.InstancedMesh(railBox, crosswalkMat, cwMatrices.length);
+    cwMatrices.forEach((m, i) => cwInst.setMatrixAt(i, m));
+    cwInst.instanceMatrix.needsUpdate = true;
+    group.add(cwInst);
+  }
+  if (sigPoleMatrices.length > 0) {
+    const sp = new THREE.InstancedMesh(railBox, steelArchMat, sigPoleMatrices.length);
+    sigPoleMatrices.forEach((m, i) => sp.setMatrixAt(i, m));
+    sp.instanceMatrix.needsUpdate = true;
+    group.add(sp);
+  }
+  const greenSigMat = tMat(new THREE.MeshBasicMaterial({ color: 0x34d399 }));
+  const redSigMat = tMat(new THREE.MeshBasicMaterial({ color: 0xf87171 }));
+  if (sigGreenMatrices.length > 0) {
+    const sg = new THREE.InstancedMesh(tGeo(new THREE.SphereGeometry(0.45, 6, 6)), greenSigMat, sigGreenMatrices.length);
+    sigGreenMatrices.forEach((m, i) => sg.setMatrixAt(i, m));
+    sg.instanceMatrix.needsUpdate = true;
+    group.add(sg);
+  }
+  if (sigRedMatrices.length > 0) {
+    const sr = new THREE.InstancedMesh(tGeo(new THREE.SphereGeometry(0.45, 6, 6)), redSigMat, sigRedMatrices.length);
+    sigRedMatrices.forEach((m, i) => sr.setMatrixAt(i, m));
+    sr.instanceMatrix.needsUpdate = true;
+    group.add(sr);
+  }
+
+  // Airport tarmac apron slabs matching the 2D topographic atlas 1-to-1
+  for (const a of AIRPORT_APRONS) {
+    const w = a.x1 - a.x0;
+    const d = a.z1 - a.z0;
+    const pad = new THREE.Mesh(tGeo(new THREE.BoxGeometry(w, 0.5, d)), apronMat);
+    pad.position.set((a.x0 + a.x1) * 0.5, a.y - 0.12, (a.z0 + a.z1) * 0.5);
+    pad.receiveShadow = true;
+    group.add(pad);
+  }
 
   // Bridge piers instanced
   if (pierMatrices.length > 0) {
@@ -676,7 +926,7 @@ export function buildOpenCity(
   poolInst.instanceMatrix.needsUpdate = true;
   group.add(poolInst);
 
-  // ---------- 5. DISTINCT CITY ARCHITECTURES (InstancedMesh) ----------
+  // ---------- 5. 1-TO-1 STREET-ALIGNED CITY BUILDINGS (driven by CITY_BUILDINGS) ----------
   const facadeMats = facades.map((f) =>
     tMat(
       new THREE.MeshStandardMaterial({
@@ -689,9 +939,9 @@ export function buildOpenCity(
       }),
     ),
   );
-  const sfColorMat = tMat(
+  const colorBodyMat = tMat(
     new THREE.MeshStandardMaterial({
-      color: 0xd9d2c5,
+      color: 0xffffff,
       roughness: 0.72,
       metalness: 0.08,
     }),
@@ -701,6 +951,20 @@ export function buildOpenCity(
       color: 0x626b73,
       roughness: 0.78,
       metalness: 0.32,
+    }),
+  );
+  const roofDarkMat = tMat(
+    new THREE.MeshStandardMaterial({
+      color: 0x3b3f46,
+      roughness: 0.85,
+      metalness: 0.22,
+    }),
+  );
+  const roofTerracottaMat = tMat(
+    new THREE.MeshStandardMaterial({
+      color: 0x8d4c3b,
+      roughness: 0.84,
+      metalness: 0.08,
     }),
   );
   const neonSignMats = signTexSets.wide.map((s) =>
@@ -715,123 +979,88 @@ export function buildOpenCity(
     ),
   );
 
-  const rand = seededRand(8871);
   const facadeLists: THREE.Matrix4[][] = facades.map(() => []);
-  const sfLists: THREE.Matrix4[] = [];
-  const sfColors: THREE.Color[] = [];
+  const colorLists: THREE.Matrix4[] = [];
+  const colorValues: THREE.Color[] = [];
   const indLists: THREE.Matrix4[] = [];
+  const roofCapLists: THREE.Matrix4[] = [];
+  const pitchedRoofLists: THREE.Matrix4[] = [];
   const signLists: THREE.Matrix4[][] = neonSignMats.map(() => []);
   const unitBox = tGeo(new THREE.BoxGeometry(1, 1, 1));
+  const pyramidRoofGeo = tGeo(new THREE.ConeGeometry(0.72, 1, 4));
+  pyramidRoofGeo.rotateY(Math.PI * 0.25);
 
-  // Los Santos Downtown, Residential, Luxury Hills & Industrial
-  for (let x = 1120; x <= 2460; x += 66) {
-    for (let z = 400; z <= 2160; z += 66) {
-      const bx = x + (rand() - 0.5) * 16;
-      const bz = z + (rand() - 0.5) * 16;
-      if (getLandFactor(bx, bz) < 0.48) continue;
-      if (Math.abs(bx - 1420) < 390 && Math.abs(bz - 2080) < 175) continue; // LS Airport
-      const bw = 24 + rand() * 18;
-      const bd = 24 + rand() * 18;
-      if (isPointNearAnyRoad(bx, bz, Math.hypot(bw, bd) * 0.5 + 8)) continue;
-      const gy = sampleTerrainHeight(bx, bz);
-      const rotY = Math.floor(rand() * 4) * (Math.PI / 2);
-      tmpE.set(0, rotY, 0);
-      tmpQ.setFromEuler(tmpE);
+  for (const b of CITY_BUILDINGS) {
+    // Deeply grounded foundation spanning from minCornerY - 3 m up to maxCornerY + h (zero floating on hills!)
+    const baseY = b.minCornerY - 3.0;
+    const topY = b.maxCornerY + b.h;
+    const totalH = topY - baseY;
+    const midY = baseY + totalH * 0.5;
+    tmpE.set(0, b.rotY, 0);
+    tmpQ.setFromEuler(tmpE);
 
-      if (bx > 1880 && bz > 1560) {
-        // Industrial warehouses & factories
-        const bh = 12 + rand() * 16;
-        tmpM.compose(new THREE.Vector3(bx, gy + bh * 0.5, bz), tmpQ, new THREE.Vector3(bw * 1.25, bh, bd * 1.15));
-        indLists.push(tmpM.clone());
-      } else if (bz < 780) {
-        // Luxury Hills mansions
-        const bh = 8 + rand() * 9;
-        tmpM.compose(new THREE.Vector3(bx, gy + bh * 0.5, bz), tmpQ, new THREE.Vector3(24 + rand() * 10, bh, 18 + rand() * 8));
-        sfLists.push(tmpM.clone());
-        sfColors.push(new THREE.Color(rand() > 0.5 ? 0xebe6dc : 0xd9cfc1));
-      } else {
-        // Modern skyscrapers downtown, mid-rise residential on flanks
-        const distDt = Math.hypot(bx - 1750, bz - 1150);
-        const isCore = distDt < 430;
-        const bh = isCore ? 55 + (1 - distDt / 430) * 145 + rand() * 55 : 18 + rand() * 36;
-        const fi = Math.floor(rand() * facades.length);
-        tmpM.compose(new THREE.Vector3(bx, gy + bh * 0.5, bz), tmpQ, new THREE.Vector3(bw, bh, bd));
-        facadeLists[fi].push(tmpM.clone());
-        if (isCore && rand() > 0.55) {
-          tmpM.compose(new THREE.Vector3(bx, gy + bh + 12, bz), tmpQ, new THREE.Vector3(bw * 0.62, 24, bd * 0.62));
-          facadeLists[fi].push(tmpM.clone());
-        }
-      }
-    }
-  }
-
-  // San Fierro colorful hillside mid-rises & harbor warehouses
-  const sfPalette = [0xc97f6a, 0xd8c8a9, 0x8ea4b5, 0xc7a372, 0xb8b2aa, 0x7b968a, 0xbd8d88];
-  for (let x = -2380; x <= -1220; x += 68) {
-    for (let z = -140; z <= 2020; z += 68) {
-      const bx = x + (rand() - 0.5) * 18;
-      const bz = z + (rand() - 0.5) * 18;
-      if (getLandFactor(bx, bz) < 0.48) continue;
-      const bw = 20 + rand() * 14;
-      const bd = 20 + rand() * 14;
-      if (isPointNearAnyRoad(bx, bz, Math.hypot(bw, bd) * 0.5 + 8)) continue;
-      const gy = sampleTerrainHeight(bx, bz);
-      const rotY = Math.floor(rand() * 4) * (Math.PI / 2);
-      tmpE.set(0, rotY, 0);
-      tmpQ.setFromEuler(tmpE);
-
-      if (bx > -1420 && bz > 740) {
-        const bh = 12 + rand() * 14;
-        tmpM.compose(new THREE.Vector3(bx, gy + bh * 0.5, bz), tmpQ, new THREE.Vector3(bw * 1.2, bh, bd * 1.2));
-        indLists.push(tmpM.clone());
-      } else {
-        const distDt = Math.hypot(bx + 1680, bz - 320);
-        const bh = distDt < 380 ? 36 + rand() * 78 : 14 + rand() * 24;
-        if (distDt < 360 && rand() > 0.4) {
-          const fi = Math.floor(rand() * facades.length);
-          tmpM.compose(new THREE.Vector3(bx, gy + bh * 0.5, bz), tmpQ, new THREE.Vector3(bw, bh, bd));
-          facadeLists[fi].push(tmpM.clone());
-        } else {
-          tmpM.compose(new THREE.Vector3(bx, gy + bh * 0.5, bz), tmpQ, new THREE.Vector3(bw, bh, bd));
-          sfLists.push(tmpM.clone());
-          sfColors.push(new THREE.Color(sfPalette[Math.floor(rand() * sfPalette.length)]));
-        }
-      }
-    }
-  }
-
-  // Las Venturas neon casinos, luxury resorts & desert hotels flanking The Strip
-  for (let x = 1040; x <= 2460; x += 72) {
-    for (let z = -2220; z <= -320; z += 72) {
-      const bx = x + (rand() - 0.5) * 16;
-      const bz = z + (rand() - 0.5) * 16;
-      if (getLandFactor(bx, bz) < 0.46) continue;
-      if (Math.abs(bx - 1360) < 250 && Math.abs(bz + 790) < 310) continue; // LV Airport
-      const bw = 28 + rand() * 20;
-      const bd = 28 + rand() * 20;
-      if (isPointNearAnyRoad(bx, bz, Math.hypot(bw, bd) * 0.5 + 9)) continue;
-      const gy = sampleTerrainHeight(bx, bz);
-      const nearStrip = Math.abs(bx - 1750) < 260;
-      const bh = nearStrip ? 42 + rand() * 98 : 18 + rand() * 34;
-      const rotY = Math.floor(rand() * 4) * (Math.PI / 2);
-      tmpE.set(0, rotY, 0);
-      tmpQ.setFromEuler(tmpE);
-      const fi = Math.floor(rand() * facades.length);
-      tmpM.compose(new THREE.Vector3(bx, gy + bh * 0.5, bz), tmpQ, new THREE.Vector3(bw, bh, bd));
+    if (b.style === 'tower' || b.style === 'midrise' || b.style === 'casino' || b.style === 'hotel') {
+      const fi = b.facadeIdx % facades.length;
+      tmpM.compose(new THREE.Vector3(b.x, midY, b.z), tmpQ, new THREE.Vector3(b.w, totalH, b.d));
       facadeLists[fi].push(tmpM.clone());
 
-      // Bright casino neon billboards facing The Strip
-      if (nearStrip) {
-        const si = Math.floor(rand() * neonSignMats.length);
-        const faceDir = bx < 1750 ? Math.PI * 0.5 : -Math.PI * 0.5;
+      // Rooftop mechanical crown / stepped setback tower
+      if (b.hasSetback) {
+        tmpM.compose(
+          new THREE.Vector3(b.x, topY + b.setbackH * 0.5, b.z),
+          tmpQ,
+          new THREE.Vector3(b.w * b.setbackScale, b.setbackH, b.d * b.setbackScale),
+        );
+        facadeLists[fi].push(tmpM.clone());
+        tmpM.compose(
+          new THREE.Vector3(b.x, topY + b.setbackH + 1.1, b.z),
+          tmpQ,
+          new THREE.Vector3(b.w * b.setbackScale * 0.65, 2.2, b.d * b.setbackScale * 0.65),
+        );
+        roofCapLists.push(tmpM.clone());
+      } else {
+        tmpM.compose(
+          new THREE.Vector3(b.x, topY + 0.9, b.z),
+          tmpQ,
+          new THREE.Vector3(b.w * 0.94, 1.8, b.d * 0.94),
+        );
+        roofCapLists.push(tmpM.clone());
+      }
+
+      // Bright casino neon billboards facing Las Venturas Strip
+      if (b.signSide !== 0) {
+        const si = b.signIdx % neonSignMats.length;
+        const faceDir = b.signSide === 1 ? Math.PI * 0.5 : -Math.PI * 0.5;
         tmpE.set(0, faceDir, 0);
         tmpQ.setFromEuler(tmpE);
         tmpM.compose(
-          new THREE.Vector3(bx + (bx < 1750 ? bw * 0.52 : -bw * 0.52), gy + 18 + rand() * 22, bz),
+          new THREE.Vector3(b.x + b.signSide * (b.w * 0.52), b.maxCornerY + b.signY, b.z),
           tmpQ,
-          new THREE.Vector3(18, 6.2, 0.5),
+          new THREE.Vector3(Math.min(22, b.d * 0.72), 6.2, 0.55),
         );
         signLists[si].push(tmpM.clone());
+      }
+    } else if (b.style === 'warehouse') {
+      tmpM.compose(new THREE.Vector3(b.x, midY, b.z), tmpQ, new THREE.Vector3(b.w, totalH, b.d));
+      indLists.push(tmpM.clone());
+      tmpM.compose(new THREE.Vector3(b.x, topY + 0.7, b.z), tmpQ, new THREE.Vector3(b.w * 1.02, 1.4, b.d * 1.02));
+      roofCapLists.push(tmpM.clone());
+    } else {
+      // SF row houses, Luxury Hills mansions, rural barns & low residential homes
+      tmpM.compose(new THREE.Vector3(b.x, midY, b.z), tmpQ, new THREE.Vector3(b.w, totalH, b.d));
+      colorLists.push(tmpM.clone());
+      colorValues.push(new THREE.Color(b.colorHex));
+      if (b.style === 'mansion' || b.style === 'barn' || b.style === 'house') {
+        const rh = b.style === 'barn' ? 4.8 : b.style === 'mansion' ? 3.6 : 2.8;
+        tmpM.compose(
+          new THREE.Vector3(b.x, topY + rh * 0.5, b.z),
+          tmpQ,
+          new THREE.Vector3(b.w * 1.08, rh, b.d * 1.08),
+        );
+        pitchedRoofLists.push(tmpM.clone());
+      } else {
+        tmpM.compose(new THREE.Vector3(b.x, topY + 0.55, b.z), tmpQ, new THREE.Vector3(b.w * 1.03, 1.1, b.d * 1.03));
+        roofCapLists.push(tmpM.clone());
       }
     }
   }
@@ -844,15 +1073,15 @@ export function buildOpenCity(
     group.add(inst);
   });
 
-  if (sfLists.length > 0) {
-    const sfInst = new THREE.InstancedMesh(unitBox, sfColorMat, sfLists.length);
-    sfLists.forEach((m, idx) => {
-      sfInst.setMatrixAt(idx, m);
-      sfInst.setColorAt(idx, sfColors[idx]);
+  if (colorLists.length > 0) {
+    const cInst = new THREE.InstancedMesh(unitBox, colorBodyMat, colorLists.length);
+    colorLists.forEach((m, idx) => {
+      cInst.setMatrixAt(idx, m);
+      cInst.setColorAt(idx, colorValues[idx]);
     });
-    sfInst.instanceMatrix.needsUpdate = true;
-    if (sfInst.instanceColor) sfInst.instanceColor.needsUpdate = true;
-    group.add(sfInst);
+    cInst.instanceMatrix.needsUpdate = true;
+    if (cInst.instanceColor) cInst.instanceColor.needsUpdate = true;
+    group.add(cInst);
   }
 
   if (indLists.length > 0) {
@@ -862,6 +1091,20 @@ export function buildOpenCity(
     group.add(indInst);
   }
 
+  if (roofCapLists.length > 0) {
+    const rcInst = new THREE.InstancedMesh(unitBox, roofDarkMat, roofCapLists.length);
+    roofCapLists.forEach((m, idx) => rcInst.setMatrixAt(idx, m));
+    rcInst.instanceMatrix.needsUpdate = true;
+    group.add(rcInst);
+  }
+
+  if (pitchedRoofLists.length > 0) {
+    const prInst = new THREE.InstancedMesh(pyramidRoofGeo, roofTerracottaMat, pitchedRoofLists.length);
+    pitchedRoofLists.forEach((m, idx) => prInst.setMatrixAt(idx, m));
+    prInst.instanceMatrix.needsUpdate = true;
+    group.add(prInst);
+  }
+
   signLists.forEach((list, i) => {
     if (list.length === 0) return;
     const inst = new THREE.InstancedMesh(unitBox, neonSignMats[i], list.length);
@@ -869,6 +1112,8 @@ export function buildOpenCity(
     inst.instanceMatrix.needsUpdate = true;
     group.add(inst);
   });
+
+  const rand = seededRand(8871);
 
   // ---------- 6. HERO LANDMARKS (Las Vegas, Desert, Airports, Dam, Countryside) ----------
   // Solaris Pyramid Resort + Sky Beam in Las Venturas
@@ -925,27 +1170,109 @@ export function buildOpenCity(
   a69Tower.position.set(260, a69Y + 32, -1160);
   group.add(a69Hang, a69Dome, a69Tower);
 
-  // Sherman Dam wall spanning the Alpine Lake canyon
-  const damWall = new THREE.Mesh(tGeo(new THREE.BoxGeometry(490, 26, 22)), bridgeConcreteMat);
-  damWall.position.set(-910, 6, -1260);
-  group.add(damWall);
+  // Sherman Dam wall cleanly seated beneath the exact Sherman Dam Road crest
+  const damEdge = CITY_MAP.edges.find((e) => e.name === 'Sherman Dam Road');
+  if (damEdge) {
+    const damDeckY = getEdgeDeckY(damEdge, 0.5);
+    const damTop = damDeckY - 0.1;
+    const damBottom = -14;
+    const damH = damTop - damBottom;
+    const damWall = new THREE.Mesh(tGeo(new THREE.BoxGeometry(damEdge.length + 12, damH, 24)), bridgeConcreteMat);
+    damWall.position.set((damEdge.ax + damEdge.bx) * 0.5, damBottom + damH * 0.5, (damEdge.az + damEdge.bz) * 0.5);
+    group.add(damWall);
+    // Downstream spillway buttresses
+    for (let s = -2; s <= 2; s++) {
+      const but = new THREE.Mesh(tGeo(new THREE.BoxGeometry(10, damH * 0.78, 36)), bridgeConcreteMat);
+      but.position.set(
+        (damEdge.ax + damEdge.bx) * 0.5 + s * 76,
+        damBottom + damH * 0.39,
+        (damEdge.az + damEdge.bz) * 0.5 + 16,
+      );
+      group.add(but);
+    }
+  }
 
-  // Airport Control Towers & Hangars (LS Intl, LV Airport, Verdant Meadows)
-  const addAirportComplex = (ax: number, az: number) => {
-    const ay = sampleTerrainHeight(ax, az);
-    const term = new THREE.Mesh(tGeo(new THREE.BoxGeometry(88, 16, 36)), bridgeConcreteMat);
-    term.position.set(ax, ay + 8, az - 68);
+  // The Four Dragons Casino (East Asian tiered red-and-gold pagoda in Las Venturas)
+  const fdY = sampleTerrainHeight(1920, -960);
+  const fdRedMat = tMat(new THREE.MeshStandardMaterial({ color: 0x8f221e, roughness: 0.52, metalness: 0.18 }));
+  const fdGroup = new THREE.Group();
+  fdGroup.position.set(1920, fdY, -960);
+  const fdBase = new THREE.Mesh(tGeo(new THREE.BoxGeometry(68, 22, 62)), fdRedMat);
+  fdBase.position.y = 11;
+  fdGroup.add(fdBase);
+  for (let tier = 0; tier < 3; tier++) {
+    const s = 1 - tier * 0.22;
+    const h = 16;
+    const body = new THREE.Mesh(tGeo(new THREE.BoxGeometry(46 * s, h, 46 * s)), fdRedMat);
+    body.position.y = 22 + tier * 17 + h * 0.5;
+    const eave = new THREE.Mesh(tGeo(new THREE.ConeGeometry(42 * s, 6.5, 4)), goldTrimMat);
+    eave.rotation.y = Math.PI * 0.25;
+    eave.position.y = 22 + tier * 17 + h + 2.5;
+    fdGroup.add(body, eave);
+  }
+  group.add(fdGroup);
+
+  // Caligula's Palace (grand Roman cream-marble resort + golden dome in Las Venturas)
+  const cpY = sampleTerrainHeight(1920, -1420);
+  const cpMarbleMat = tMat(new THREE.MeshStandardMaterial({ color: 0xe6dac4, roughness: 0.65, metalness: 0.12 }));
+  const cpGroup = new THREE.Group();
+  cpGroup.position.set(1920, cpY, -1420);
+  const cpPod = new THREE.Mesh(tGeo(new THREE.BoxGeometry(82, 24, 62)), cpMarbleMat);
+  cpPod.position.y = 12;
+  const cpTower = new THREE.Mesh(tGeo(new THREE.BoxGeometry(42, 62, 34)), cpMarbleMat);
+  cpTower.position.y = 24 + 31;
+  const cpDome = new THREE.Mesh(tGeo(new THREE.SphereGeometry(20, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.5)), goldTrimMat);
+  cpDome.position.y = 86;
+  cpGroup.add(cpPod, cpTower, cpDome);
+  group.add(cpGroup);
+
+  // Missionary Hill Giant Radio Tower (overlooking South San Fierro / Whetstone)
+  const beaconRedMat = tMat(new THREE.MeshBasicMaterial({ color: 0xff3b30 }));
+  const mhY = sampleTerrainHeight(-1960, 1340);
+  const mhTower = new THREE.Mesh(tGeo(new THREE.CylinderGeometry(0.9, 5.2, 108, 4)), gantRedMat);
+  mhTower.position.set(-1960, mhY + 54, 1340);
+  const mhBeacon = new THREE.Mesh(tGeo(new THREE.SphereGeometry(1.8, 8, 8)), beaconRedMat);
+  mhBeacon.position.set(-1960, mhY + 109, 1340);
+  group.add(mhTower, mhBeacon);
+
+  // Mount Chiliad Summit Observation Deck & Aviation Beacon (Whetstone highest peak!)
+  const chY = sampleTerrainHeight(-2020, 1920);
+  const chDeck = new THREE.Mesh(tGeo(new THREE.BoxGeometry(22, 4, 22)), bridgeConcreteMat);
+  chDeck.position.set(-2020, chY + 1.2, 1920);
+  const chPole = new THREE.Mesh(tGeo(new THREE.CylinderGeometry(0.5, 1.2, 26, 6)), steelArchMat);
+  chPole.position.set(-2020, chY + 16, 1920);
+  const chTop = new THREE.Mesh(tGeo(new THREE.SphereGeometry(1.4, 8, 8)), beaconRedMat);
+  chTop.position.set(-2020, chY + 29.5, 1920);
+  group.add(chDeck, chPole, chTop);
+
+  // Fort Carson Desert Water Tower (Bone County)
+  const fcY = sampleTerrainHeight(500, -780);
+  const fcLegs = new THREE.Mesh(tGeo(new THREE.CylinderGeometry(4.5, 6.2, 24, 6)), steelArchMat);
+  fcLegs.position.set(500, fcY + 12, -780);
+  const fcTank = new THREE.Mesh(tGeo(new THREE.CylinderGeometry(8.5, 8.5, 10, 10)), bridgeConcreteMat);
+  fcTank.position.set(500, fcY + 26, -780);
+  group.add(fcLegs, fcTank);
+
+  // Airport Control Towers & Terminals anchored cleanly off the runway inside all 4 AIRPORT_APRONS
+  const addAirportComplex = (ax: number, az: number, offX = 0, offZ = -58) => {
+    const ay = 3.05;
+    const term = new THREE.Mesh(tGeo(new THREE.BoxGeometry(86, 16, 32)), bridgeConcreteMat);
+    term.position.set(ax + offX, ay + 8, az + offZ);
+    const roofTrim = new THREE.Mesh(tGeo(new THREE.BoxGeometry(90, 2.2, 36)), roofDarkMat);
+    roofTrim.position.set(ax + offX, ay + 16.5, az + offZ);
     const ctlShaft = new THREE.Mesh(tGeo(new THREE.CylinderGeometry(4.5, 6.5, 44, 8)), bridgeConcreteMat);
-    ctlShaft.position.set(ax + 64, ay + 22, az - 68);
+    ctlShaft.position.set(ax + offX + 62, ay + 22, az + offZ);
     const ctlCab = new THREE.Mesh(
       tGeo(new THREE.CylinderGeometry(9, 6, 9, 8)),
       tMat(new THREE.MeshPhysicalMaterial({ color: 0x1e3a52, roughness: 0.15, metalness: 0.65, clearcoat: 1.0 })),
     );
-    ctlCab.position.set(ax + 64, ay + 46, az - 68);
-    group.add(term, ctlShaft, ctlCab);
+    ctlCab.position.set(ax + offX + 62, ay + 46, az + offZ);
+    group.add(term, roofTrim, ctlShaft, ctlCab);
   };
-  addAirportComplex(1460, 2080);
-  addAirportComplex(1360, -780);
+  addAirportComplex(1460, 2010, 0, -28); // LS Intl
+  addAirportComplex(1270, -780, -18, 0); // LV Airport
+  addAirportComplex(-1410, 920, -10, 0); // Easter Bay Airport (San Fierro!)
+  addAirportComplex(-180, -2175, 0, -24); // Verdant Meadows Airfield
 
   // Spinning Windmills in Red County Countryside
   const windmillBlades: THREE.Object3D[] = [];
@@ -977,19 +1304,36 @@ export function buildOpenCity(
     windmillBlades.push(hub);
   }
 
-  // Rural Barns in Blueberry / Montgomery / Palomino
-  const barnMat = tMat(new THREE.MeshStandardMaterial({ color: 0x7a2d28, roughness: 0.85 }));
-  for (const [rx, rz] of [
-    [-220, 960],
-    [-340, 1100],
-    [180, 560],
-    [540, 580],
-    [-180, 1820],
-  ]) {
-    const ry = sampleTerrainHeight(rx, rz);
-    const barn = new THREE.Mesh(tGeo(new THREE.BoxGeometry(24, 11, 16)), barnMat);
-    barn.position.set(rx, ry + 5.5, rz);
-    group.add(barn);
+  // Harbor Cargo Cranes & Shipping Containers at LS Industrial Docks & SF Port
+  const craneRedMat = tMat(new THREE.MeshStandardMaterial({ color: 0xc24c32, roughness: 0.55, metalness: 0.55 }));
+  const containerColors = [0x2b5f8c, 0xa83c2c, 0x3b7a57, 0xd49a3a];
+  for (const [cx, cz, rot] of [
+    [2320, 1720, 0],
+    [2240, 1980, 0],
+    [-1230, 920, Math.PI * 0.5],
+    [-1230, 1140, Math.PI * 0.5],
+  ] as Array<[number, number, number]>) {
+    if (getLandFactor(cx, cz) < 0.45) continue;
+    const cy = sampleTerrainHeight(cx, cz);
+    const cg = new THREE.Group();
+    cg.position.set(cx, cy, cz);
+    cg.rotation.y = rot;
+    for (const sx of [-7, 7]) {
+      const leg = new THREE.Mesh(tGeo(new THREE.BoxGeometry(1.6, 36, 1.8)), craneRedMat);
+      leg.position.set(sx, 18, 0);
+      cg.add(leg);
+    }
+    const boom = new THREE.Mesh(tGeo(new THREE.BoxGeometry(44, 2.2, 2.6)), craneRedMat);
+    boom.position.set(4, 34, 0);
+    cg.add(boom);
+    // Stacked containers beside the crane
+    for (let k = 0; k < 3; k++) {
+      const cMat = tMat(new THREE.MeshStandardMaterial({ color: containerColors[(k + Math.abs(Math.round(cx))) % containerColors.length], roughness: 0.72 }));
+      const box = new THREE.Mesh(tGeo(new THREE.BoxGeometry(12, 3.2, 3.4)), cMat);
+      box.position.set(-14, 1.6 + (k === 2 ? 3.2 : 0), (k % 2 === 0 ? -4.2 : 4.2));
+      cg.add(box);
+    }
+    group.add(cg);
   }
 
   // ---------- 7. INSTANCED VEGETATION & DESERT ROCKS ----------

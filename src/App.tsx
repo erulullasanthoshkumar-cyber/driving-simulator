@@ -25,7 +25,9 @@ import {
   type GraphicsQuality,
   type HudSnapshot,
   type PaintId,
+  type RealismMode,
   type TimeOfDay,
+  type VehicleClassId,
 } from './neon/types.ts';
 
 function formatDistKm(meters: number): string {
@@ -60,6 +62,14 @@ const INITIAL_HUD: HudSnapshot = {
   gripUsage: 0,
   throttleInput: 0,
   brakeInput: 0,
+  fuelPct: 100,
+  tireTempC: 34,
+  brakeTempC: 45,
+  tireWearPct: 100,
+  airborne: false,
+  windSpeedMs: 0,
+  realismMode: 'simulation',
+  vehicleClass: 'supercar',
   cameraView: 'chase',
   timeOfDay: 'sunset',
   biome: 'los_santos',
@@ -711,6 +721,36 @@ export default function App() {
                   {Math.hypot(hud.gLong, hud.gLat).toFixed(2)}G
                 </span>
               </div>
+
+              {/* Compact physics telemetry readout (fuel, surface, temps, integrity, airborne) */}
+              <div className="hidden md:flex flex-col gap-0.5 pb-1 text-[10px] font-mono-num text-slate-300/85">
+                <div className="flex items-center gap-2 uppercase tracking-wider">
+                  <span className="text-slate-400">{hud.surface}</span>
+                  {hud.airborne && (
+                    <span className="text-[#fbbf24] font-semibold">AIR</span>
+                  )}
+                  {hud.integrity < 99 && (
+                    <span className={hud.integrity < 55 ? 'text-[#f87171]' : 'text-[#fbbf24]'}>
+                      HP {hud.integrity}%
+                    </span>
+                  )}
+                </div>
+                {hud.realismMode !== 'accessible' && (
+                  <div className="flex items-center gap-2 text-slate-400">
+                    <span className={hud.fuelPct < 15 ? 'text-[#f87171]' : ''}>
+                      FUEL {hud.fuelPct}%
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span className={hud.tireTempC > 118 ? 'text-[#fbbf24]' : ''}>
+                      T {hud.tireTempC}°
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span className={hud.brakeTempC > 520 ? 'text-[#f87171]' : ''}>
+                      BRK {hud.brakeTempC}°
+                    </span>
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Bottom-right live radar minimap on desktop (click to open full state atlas) */}
@@ -852,7 +892,10 @@ export default function App() {
           className="absolute inset-0 z-30 flex items-center justify-center p-4"
           style={{ background: 'rgba(4, 7, 15, 0.72)' }}
         >
-          <div className="w-full max-w-md rounded-2xl p-6" style={surfacePanel}>
+          <div
+            className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl p-6"
+            style={surfacePanel}
+          >
             <div className="flex items-center justify-between mb-5">
               <h2 className="font-display italic font-bold text-2xl text-white">SETTINGS</h2>
               <button
@@ -884,6 +927,81 @@ export default function App() {
                     >
                       {m}
                     </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <span className="block text-xs text-slate-400 mb-2">Physics realism mode</span>
+                <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-black/40">
+                  {(['accessible', 'simulation', 'advanced'] as RealismMode[]).map((rm) => (
+                    <button
+                      key={rm}
+                      type="button"
+                      onClick={() => setSettings((prev) => ({ ...prev, realismMode: rm }))}
+                      className={`py-1.5 rounded-md text-xs capitalize transition-colors cursor-pointer ${
+                        settings.realismMode === rm
+                          ? 'bg-slate-100 text-slate-950 font-semibold'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      {rm}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <span className="block text-xs text-slate-400 mb-2">Vehicle physics class</span>
+                <div className="grid grid-cols-4 gap-1 p-1 rounded-lg bg-black/40">
+                  {(
+                    [
+                      ['supercar', 'GT-R'],
+                      ['sedan', 'Sedan'],
+                      ['suv', 'SUV'],
+                      ['truck', 'Truck'],
+                    ] as Array<[VehicleClassId, string]>
+                  ).map(([cid, label]) => (
+                    <button
+                      key={cid}
+                      type="button"
+                      onClick={() => setSettings((prev) => ({ ...prev, vehicleClass: cid }))}
+                      className={`py-1.5 rounded-md text-xs transition-colors cursor-pointer ${
+                        settings.vehicleClass === cid
+                          ? 'bg-slate-100 text-slate-950 font-semibold'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <span className="block text-xs text-slate-400 mb-2">Driver assists</span>
+                <div className="grid grid-cols-3 gap-2">
+                  {(
+                    [
+                      ['absEnabled', 'ABS'],
+                      ['tcsEnabled', 'TCS'],
+                      ['escEnabled', 'ESC'],
+                    ] as Array<[keyof Pick<GameSettings, 'absEnabled' | 'tcsEnabled' | 'escEnabled'>, string]>
+                  ).map(([key, label]) => (
+                    <label
+                      key={key}
+                      className="flex items-center justify-between py-2 px-3 rounded-lg bg-white/5 cursor-pointer hover:bg-white/10 transition-colors"
+                    >
+                      <span className="text-slate-200 text-xs font-medium">{label}</span>
+                      <input
+                        type="checkbox"
+                        checked={settings[key]}
+                        onChange={(e) =>
+                          setSettings((prev) => ({ ...prev, [key]: e.target.checked }))
+                        }
+                        className="w-4 h-4 accent-slate-300"
+                      />
+                    </label>
                   ))}
                 </div>
               </div>

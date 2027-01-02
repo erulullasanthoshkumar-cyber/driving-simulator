@@ -1,0 +1,2762 @@
+# Master Prompt — Realistic Driving Simulator Physics
+
+Copy and use this prompt when building a driving simulator, open world racing game, car simulator, or GTA San Andreas inspired driving game.
+
+# Objective
+
+Build a driving simulator with physically believable vehicle behavior grounded in real world physics. Every vehicle must respond naturally to gravity, mass, acceleration, torque, friction, tire deformation, suspension movement, aerodynamic forces, collisions, road geometry, weather and driver inputs.
+
+The simulator should support realistic city driving, highways, mountain roads, dirt roads, parking, emergency braking, drifting, towing, vehicle damage and different vehicle classes.
+
+Use a modular physics architecture that supports both accessible driving and advanced simulation. All physical parameters should be configurable.
+
+# 1. Fundamental laws of physics
+
+Implement the following physical principles throughout the simulation.
+
+## Newton’s first law
+
+An object maintains its velocity unless acted upon by a net external force.
+
+- A moving vehicle must continue moving when the accelerator is released.
+- Rolling resistance, aerodynamic drag and drivetrain losses must gradually reduce speed.
+- Vehicles should not stop instantly when controls are released.
+- Objects should retain momentum after impacts.
+- Vehicles should roll downhill when gravity overcomes resistance.
+- Parked vehicles should remain stationary on level ground when appropriate forces balance.
+
+## Newton’s second law
+
+Use the relationship
+
+\[
+\mathbf{F}_{net}=m\mathbf{a}
+\]
+
+Calculate acceleration from the combined forces acting on the vehicle.
+
+Include
+
+- Engine or motor force.
+- Tire contact forces.
+- Gravity.
+- Aerodynamic drag.
+- Rolling resistance.
+- Braking forces.
+- Suspension forces.
+- Collision impulses.
+- External forces from objects.
+- Trailer forces when applicable.
+
+Heavier vehicles should generally require more force to achieve the same acceleration.
+
+## Newton’s third law
+
+Every interaction must produce equal and opposite forces.
+
+- Tires push against the road.
+- The road applies forces to the tires.
+- Vehicles exchange impulses during collisions.
+- Suspension components transmit forces between wheels and chassis.
+- A trailer applies forces to its towing vehicle through the hitch.
+
+## Conservation of momentum
+
+Use linear momentum
+
+\[
+\mathbf{p}=m\mathbf{v}
+\]
+
+Account for momentum transfer during collisions and interactions.
+
+## Conservation of angular momentum
+
+Use
+
+\[
+\mathbf{L}=\mathbf{I}\boldsymbol{\omega}
+\]
+
+Include rotational behavior of the vehicle body and wheels.
+
+## Conservation of energy
+
+Track or estimate
+
+- Kinetic energy.
+- Gravitational potential energy.
+- Rotational kinetic energy.
+- Spring energy.
+- Engine energy input.
+- Battery energy.
+- Brake heat.
+- Tire slip losses.
+- Aerodynamic losses.
+- Collision deformation losses.
+
+Energy must not appear spontaneously because of unstable numerical calculations.
+
+# 2. Coordinate systems and units
+
+Use consistent physical units.
+
+- Distance in meters.
+- Time in seconds.
+- Mass in kilograms.
+- Force in newtons.
+- Torque in newton meters.
+- Velocity in meters per second.
+- Angular velocity in radians per second.
+- Acceleration in meters per second squared.
+- Pressure in pascals.
+- Energy in joules.
+- Power in watts.
+- Temperature in kelvin or Celsius with explicit conversions.
+
+Support conversions for
+
+- Kilometers per hour.
+- Miles per hour.
+- RPM.
+- Horsepower.
+- Kilowatts.
+- PSI.
+- Degrees and radians.
+
+Use clearly defined world and vehicle coordinate systems.
+
+Define vehicle local axes consistently.
+
+- Forward axis.
+- Lateral axis.
+- Vertical axis.
+
+Convert forces and velocities correctly between local and world coordinates.
+
+# 3. Vehicle rigid body physics
+
+Represent the chassis as a rigid body with realistic properties.
+
+Include
+
+- Total mass.
+- Sprung mass.
+- Unsprung mass.
+- Center of gravity.
+- Inertia tensor.
+- Wheelbase.
+- Front track width.
+- Rear track width.
+- Vehicle length.
+- Vehicle width.
+- Vehicle height.
+- Mass distribution.
+- Front and rear weight distribution.
+
+Simulate all six degrees of freedom.
+
+- Forward and backward movement.
+- Sideways movement.
+- Vertical movement.
+- Pitch.
+- Roll.
+- Yaw.
+
+Use a physically valid inertia tensor.
+
+Calculate rotational acceleration from torque while accounting for the chosen rigid body formulation.
+
+Vehicles should rotate around their center of mass.
+
+A low center of gravity should generally reduce lateral load transfer and rollover tendency.
+
+A high center of gravity should increase rollover risk.
+
+Allow realistic changes in mass distribution from
+
+- Passengers.
+- Fuel consumption.
+- Cargo.
+- Trailers.
+- Vehicle modifications.
+- Damage.
+
+# 4. Gravity
+
+Use Earth gravity as the default
+
+\[
+g=9.81\,m/s^2
+\]
+
+Apply gravity vertically in world coordinates.
+
+Calculate gravitational force
+
+\[
+\mathbf{F}_g=m\mathbf{g}
+\]
+
+On slopes, resolve gravity relative to the road surface.
+
+The downhill component is approximately
+
+\[
+F_{slope}=mg\sin\theta
+\]
+
+The normal component is approximately
+
+\[
+F_{normal}=mg\cos\theta
+\]
+
+Account for road banking and sideways slopes.
+
+Vehicles must
+
+- Accelerate downhill.
+- Require additional torque uphill.
+- Roll backward on steep inclines when appropriate.
+- Lose speed climbing hills.
+- Gain speed descending hills.
+- Follow ballistic motion when airborne.
+- Land with physically plausible impact forces.
+
+# 5. Center of gravity
+
+Allow each vehicle to have a configurable center of gravity.
+
+Consider
+
+- Vertical center of gravity height.
+- Longitudinal center of gravity location.
+- Lateral center of gravity location.
+
+Calculate the consequences of mass placement.
+
+Front heavy vehicles should generally exhibit different handling from rear heavy vehicles.
+
+High mounted cargo should increase roll tendency.
+
+Uneven cargo distribution should influence wheel loads.
+
+Changing vehicle mass should update relevant physical properties.
+
+# 6. Weight distribution
+
+Calculate static axle loads from vehicle geometry.
+
+For a level road with wheelbase \(L\), distance \(a\) from front axle to center of gravity and distance \(b\) from center of gravity to rear axle
+
+\[
+L=a+b
+\]
+
+\[
+F_{z,front}=\frac{mgb}{L}
+\]
+
+\[
+F_{z,rear}=\frac{mga}{L}
+\]
+
+Distribute axle loads between left and right wheels according to the physical model.
+
+Account for dynamic load transfer during
+
+- Acceleration.
+- Braking.
+- Cornering.
+- Combined braking and turning.
+- Road bumps.
+- Banking.
+- Hills.
+- Aerodynamic loading.
+
+# 7. Longitudinal weight transfer
+
+Approximate longitudinal load transfer under steady acceleration using
+
+\[
+\Delta F_z=\frac{mah}{L}
+\]
+
+Where
+
+- \(m\) is vehicle mass.
+- \(a\) is longitudinal acceleration.
+- \(h\) is center of gravity height.
+- \(L\) is wheelbase.
+
+During acceleration
+
+- Front axle load generally decreases.
+- Rear axle load generally increases.
+
+During braking
+
+- Front axle load generally increases.
+- Rear axle load generally decreases.
+
+Use the actual suspension and rigid body response when available.
+
+Avoid counting load transfer twice if it already emerges from simulated suspension forces.
+
+# 8. Lateral weight transfer
+
+Calculate changes in left and right wheel loads during cornering.
+
+A simplified total transfer estimate is
+
+\[
+\Delta F_z\approx\frac{ma_yh}{t}
+\]
+
+Where
+
+- \(a_y\) is lateral acceleration.
+- \(h\) is center of gravity height.
+- \(t\) is track width.
+
+Account for
+
+- Front and rear roll stiffness.
+- Suspension geometry.
+- Roll center height.
+- Unsprung mass.
+- Anti roll bars.
+- Tire load sensitivity.
+- Road banking.
+
+Outside wheels should generally carry more load during a turn.
+
+Inside wheels may lift during extreme cornering.
+
+Rollover should emerge from forces and geometry.
+
+# 9. Tire physics
+
+Implement a tire model for each wheel independently.
+
+Tires are among the most important components of realistic vehicle simulation.
+
+Include
+
+- Tire radius.
+- Tire width.
+- Tire stiffness.
+- Vertical compliance.
+- Longitudinal stiffness.
+- Cornering stiffness.
+- Friction coefficient.
+- Slip ratio.
+- Slip angle.
+- Tire load sensitivity.
+- Combined slip.
+- Rolling resistance.
+- Tire temperature.
+- Tire pressure.
+- Tire wear.
+- Surface interaction.
+
+Each tire must interact with the road at its own contact patch.
+
+Do not use a single global grip value for the entire vehicle when individual wheel contacts differ.
+
+# 10. Tire contact patch
+
+Determine
+
+- Whether the wheel is touching the ground.
+- Contact point.
+- Contact normal.
+- Surface material.
+- Contact velocity.
+- Normal load.
+- Local road slope.
+- Surface movement if applicable.
+
+The tire should generate road forces only when contact exists.
+
+Include changes in contact behavior over
+
+- Potholes.
+- Curbs.
+- Road seams.
+- Gravel.
+- Uneven terrain.
+- Rocks.
+- Mud.
+- Sand.
+- Snow.
+- Ice.
+- Standing water.
+
+Avoid abrupt force changes at small surface transitions.
+
+# 11. Static and kinetic friction
+
+Model available grip using normal force and surface friction.
+
+A simple friction limit is
+
+\[
+F_{max}=\mu F_z
+\]
+
+Where
+
+- \(\mu\) is the effective friction coefficient.
+- \(F_z\) is normal load.
+
+Different surfaces must provide different levels of grip.
+
+Consider
+
+- Static friction.
+- Sliding friction.
+- Tire deformation.
+- Speed dependence.
+- Surface contamination.
+- Temperature.
+- Load sensitivity.
+
+Do not assume tire friction increases perfectly linearly with load across all conditions.
+
+# 12. Longitudinal tire slip
+
+Calculate the difference between wheel circumferential velocity and road speed.
+
+One possible regularized slip ratio is
+
+\[
+\kappa=
+\frac{R\omega-v_x}
+{\max(|v_x|,|R\omega|,\epsilon)}
+\]
+
+Where
+
+- \(R\) is effective tire radius.
+- \(\omega\) is wheel angular velocity.
+- \(v_x\) is longitudinal contact velocity.
+
+Handle forward driving, braking and reverse movement consistently.
+
+Prevent division by zero near standstill.
+
+Model
+
+- Free rolling.
+- Driven wheel slip.
+- Braking slip.
+- Wheel lock.
+- Wheel spin.
+- Traction recovery.
+
+Tire force should rise with slip, reach a peak and then transition into sliding behavior.
+
+# 13. Tire slip angle
+
+Calculate the angle between the direction the wheel points and its actual direction of travel.
+
+A simplified definition is
+
+\[
+\alpha=\operatorname{atan2}(v_y,|v_x|)
+\]
+
+Use a consistent sign convention and handle low speed carefully.
+
+At small slip angles, lateral force may be approximated by
+
+\[
+F_y\approx-C_\alpha\alpha
+\]
+
+Where \(C_\alpha\) is cornering stiffness.
+
+At larger slip angles, lateral force must saturate and may decrease.
+
+Simulate
+
+- Understeer.
+- Oversteer.
+- Neutral steer.
+- Progressive sliding.
+- Sudden loss of grip.
+- Recovery after countersteering.
+
+# 14. Combined tire forces
+
+A tire has limited total grip.
+
+Use a friction circle or friction ellipse.
+
+A simplified ellipse is
+
+\[
+\left(\frac{F_x}{\mu_xF_z}\right)^2+
+\left(\frac{F_y}{\mu_yF_z}\right)^2\leq1
+\]
+
+When a tire is braking heavily, reduce the lateral force available for turning.
+
+When a tire is accelerating hard, reduce available cornering force.
+
+Model combined behavior during
+
+- Trail braking.
+- Power oversteer.
+- Braking in a corner.
+- Accelerating out of a corner.
+- Drifting.
+- Emergency steering.
+
+# 15. Advanced tire models
+
+Provide interchangeable tire models.
+
+Possible models include
+
+- Linear tire model for simple prototypes.
+- Brush tire model.
+- Simplified Pacejka tire model.
+- Combined slip tire model.
+- Transient tire force model.
+
+A simplified Magic Formula expression may use
+
+\[
+F(x)=D\sin\left(C\arctan\left(Bx-E(Bx-\arctan(Bx))\right)\right)
+\]
+
+Parameters must be calibrated for the intended tire.
+
+Include tire relaxation length if advanced simulation is required.
+
+Tire forces should develop over a finite distance or time.
+
+# 16. Tire temperature
+
+Simulate tire heating from
+
+- Sliding.
+- Repeated acceleration.
+- Braking.
+- Tire deformation.
+- Road temperature.
+- Ambient temperature.
+
+Simulate cooling from
+
+- Airflow.
+- Time.
+- Contact with the road.
+- Reduced driving intensity.
+
+Grip should vary with temperature according to tire type.
+
+Different tire types may have different operating ranges.
+
+# 17. Tire pressure
+
+Allow tire pressure to influence
+
+- Vertical stiffness.
+- Contact patch characteristics.
+- Rolling resistance.
+- Heat generation.
+- Steering response.
+- Grip behavior.
+
+Include realistic consequences of underinflation and overinflation.
+
+# 18. Tire wear
+
+Track tire degradation from
+
+- Distance traveled.
+- Slip.
+- Load.
+- Temperature.
+- Surface roughness.
+
+Worn tires should have altered grip characteristics.
+
+Wet grip may degrade substantially with reduced tread depth.
+
+Allow different compounds
+
+- Road tires.
+- Sport tires.
+- Racing tires.
+- Off road tires.
+- All terrain tires.
+- Winter tires.
+- Heavy truck tires.
+
+# 19. Wheel rotational physics
+
+Simulate wheel angular motion independently.
+
+Use
+
+\[
+I_w\dot{\omega}=\sum \tau
+\]
+
+Include
+
+- Drive torque.
+- Brake torque.
+- Tire contact torque.
+- Bearing resistance.
+- Wheel inertia.
+- Drivetrain coupling.
+
+A simplified wheel equation may be
+
+\[
+I_w\dot{\omega}
+=
+T_{drive}-T_{brake}-RF_x-T_{loss}
+\]
+
+Apply signs consistently for forward and reverse rotation.
+
+Allow wheels to spin faster than vehicle speed under acceleration.
+
+Allow wheels to lock during braking when ABS is disabled.
+
+# 20. Suspension physics
+
+Implement independent suspension behavior where appropriate.
+
+Each suspension corner should include
+
+- Spring stiffness.
+- Damping.
+- Rest length.
+- Compression travel.
+- Rebound travel.
+- Bump stops.
+- Droop limits.
+- Unsprung mass.
+- Suspension geometry.
+
+Use Hooke’s law for a linear spring
+
+\[
+F_s=-kx
+\]
+
+Use a damper model
+
+\[
+F_d=-c\dot{x}
+\]
+
+Combine forces appropriately.
+
+\[
+F_{susp}=F_s+F_d
+\]
+
+Provide separate damping values for
+
+- Compression.
+- Rebound.
+- Low shaft speed.
+- High shaft speed.
+
+Suspension should react to road geometry.
+
+# 21. Suspension travel
+
+Support
+
+- Full extension.
+- Normal ride height.
+- Compression.
+- Bottoming out.
+- Top out.
+- Wheel lift.
+
+When suspension reaches its travel limit, use physically plausible limit forces or constraints.
+
+Avoid sudden artificial position changes.
+
+# 22. Suspension geometry
+
+Where simulation detail allows, include
+
+- Camber.
+- Caster.
+- Toe.
+- Kingpin inclination.
+- Scrub radius.
+- Steering axis.
+- Motion ratio.
+- Roll center.
+- Camber gain.
+- Bump steer.
+- Anti dive.
+- Anti squat.
+
+Different suspension systems should behave differently.
+
+Examples include
+
+- MacPherson strut.
+- Double wishbone.
+- Multilink.
+- Solid axle.
+- Torsion beam.
+- Leaf spring suspension.
+
+# 23. Anti roll bars
+
+Simulate anti roll bars connecting left and right suspension movement.
+
+Anti roll bars should resist differential suspension compression.
+
+Adjusting front and rear roll stiffness should influence handling balance.
+
+A stiffer front anti roll bar can generally increase front lateral load transfer and promote understeer under relevant conditions.
+
+A stiffer rear anti roll bar can generally promote oversteer under relevant conditions.
+
+# 24. Body roll
+
+Allow the chassis to lean during cornering.
+
+Body roll should depend on
+
+- Lateral acceleration.
+- Center of gravity height.
+- Suspension stiffness.
+- Roll center position.
+- Damping.
+- Track width.
+
+Avoid excessive arcade style leaning.
+
+Sports cars should generally roll less than soft suspension vehicles.
+
+Tall trucks and SUVs may exhibit greater roll.
+
+# 25. Pitch
+
+Simulate forward and backward body rotation.
+
+During braking
+
+- The front suspension may compress.
+- The rear suspension may extend.
+- The nose may dip.
+
+During acceleration
+
+- The rear may compress.
+- The front may extend.
+- The nose may rise.
+
+Pitch must arise from forces and suspension geometry.
+
+# 26. Engine simulation
+
+Implement configurable combustion engine behavior.
+
+Include
+
+- Engine displacement.
+- Cylinder count.
+- Idle RPM.
+- Maximum RPM.
+- Redline.
+- Torque curve.
+- Power curve.
+- Throttle response.
+- Engine inertia.
+- Internal friction.
+- Engine braking.
+- Starting behavior.
+- Stalling where appropriate.
+
+Power and torque must satisfy
+
+\[
+P=T\omega
+\]
+
+Calculate angular velocity from RPM
+
+\[
+\omega=\frac{2\pi RPM}{60}
+\]
+
+Engine torque should depend on RPM and throttle position.
+
+Do not use constant maximum torque at every RPM.
+
+# 27. Engine torque curves
+
+Allow torque maps to be configured.
+
+Different engines should have distinct characteristics.
+
+- Small naturally aspirated engines.
+- Large naturally aspirated engines.
+- Turbocharged engines.
+- Supercharged engines.
+- Diesel engines.
+- High RPM racing engines.
+- Hybrid powertrains.
+
+Model
+
+- Low RPM response.
+- Peak torque.
+- Peak power.
+- High RPM torque reduction.
+- Rev limiter.
+- Turbo lag.
+- Boost buildup.
+- Engine braking.
+
+# 28. Throttle response
+
+Throttle input should influence requested engine torque.
+
+Include
+
+- Pedal position.
+- Engine response delay.
+- Intake response.
+- Torque limits.
+- Traction control intervention.
+- Gear dependent torque restrictions.
+
+Avoid instant unrealistic changes in engine RPM.
+
+# 29. Electric vehicle physics
+
+Support electric motors.
+
+Include
+
+- Motor torque curve.
+- Maximum motor power.
+- Motor speed limit.
+- Battery state of charge.
+- Battery capacity.
+- Battery temperature.
+- Motor efficiency.
+- Inverter losses.
+- Regenerative braking.
+- Thermal limits.
+
+At low motor speeds, many electric motors can provide approximately constant torque.
+
+At higher speeds, power limits may reduce available torque.
+
+Regenerative braking should depend on
+
+- Battery charge.
+- Battery temperature.
+- Motor speed.
+- Available grip.
+- Motor power limits.
+
+Blend regenerative and friction braking smoothly.
+
+# 30. Transmission
+
+Implement gear ratios.
+
+Include
+
+- Manual transmission.
+- Automatic transmission.
+- Dual clutch transmission.
+- Continuously variable transmission.
+- Single speed electric transmission.
+
+Calculate wheel torque from engine torque
+
+\[
+T_{wheel}=T_{engine}G_{gear}G_{final}\eta
+\]
+
+Where
+
+- \(G_{gear}\) is gear ratio.
+- \(G_{final}\) is final drive ratio.
+- \(\eta\) is drivetrain efficiency.
+
+Support
+
+- First gear.
+- Higher gears.
+- Reverse.
+- Neutral.
+- Gear shift delay.
+- Engine RPM matching.
+- Torque interruption.
+- Shift logic.
+
+# 31. Clutch
+
+Model clutch engagement and slip.
+
+Include
+
+- Clutch torque capacity.
+- Clutch pedal input.
+- Engine speed.
+- Transmission input speed.
+- Friction losses.
+- Engagement rate.
+- Clutch heat if advanced.
+
+Allow
+
+- Smooth launches.
+- Stalling.
+- Clutch slip.
+- Hill starts.
+- Incorrect gear selection.
+
+# 32. Torque converter
+
+For automatic transmissions, support a simplified or advanced torque converter.
+
+Include
+
+- Pump speed.
+- Turbine speed.
+- Torque multiplication.
+- Slip.
+- Lockup clutch.
+- Efficiency.
+
+# 33. Drivetrain layouts
+
+Support
+
+- Front wheel drive.
+- Rear wheel drive.
+- All wheel drive.
+- Four wheel drive.
+
+Front wheel drive vehicles should transmit drive torque to front wheels.
+
+Rear wheel drive vehicles should transmit drive torque to rear wheels.
+
+All wheel drive systems should distribute torque according to their configured strategy.
+
+Handling differences should emerge from tire forces and load transfer.
+
+# 34. Differentials
+
+Implement
+
+- Open differential.
+- Limited slip differential.
+- Locked differential.
+- Electronically controlled differential.
+- Center differential.
+
+Account for different wheel speeds during cornering.
+
+An open differential must respect its torque distribution behavior and traction limitations.
+
+Limited slip differentials should resist excessive speed differences according to their model.
+
+# 35. Steering physics
+
+Implement steering based on vehicle geometry.
+
+Include
+
+- Steering wheel angle.
+- Road wheel angle.
+- Steering ratio.
+- Maximum steering angle.
+- Steering speed.
+- Steering inertia.
+- Speed sensitive steering.
+- Steering return behavior.
+- Self aligning torque.
+
+Use Ackermann steering geometry where appropriate.
+
+Inner and outer front wheels should have different steering angles during low speed turns.
+
+# 36. Turning radius
+
+Use vehicle geometry to estimate low speed turning radius.
+
+A simple bicycle model gives
+
+\[
+R\approx\frac{L}{\tan\delta}
+\]
+
+Where
+
+- \(L\) is wheelbase.
+- \(\delta\) is effective steering angle.
+
+At higher speeds, tire slip must influence actual turning radius.
+
+# 37. Bicycle model
+
+Provide a simplified bicycle model for AI, debugging or lower detail simulation.
+
+Include
+
+- Longitudinal speed.
+- Lateral speed.
+- Yaw rate.
+- Steering angle.
+- Front lateral force.
+- Rear lateral force.
+
+Use a dynamic bicycle model when lateral tire behavior matters.
+
+Use a four wheel model for detailed player vehicles.
+
+# 38. Understeer
+
+Simulate understeer when the front tires reach their available lateral grip before the rear tires.
+
+Effects may include
+
+- Increasing turning radius.
+- Reduced response to additional steering.
+- Front tire sliding.
+- Reduced ability to follow the intended path.
+
+Allow recovery through physically appropriate changes in speed and steering.
+
+# 39. Oversteer
+
+Simulate oversteer when rear tire grip becomes insufficient relative to the front.
+
+Effects include
+
+- Increasing yaw rate.
+- Rear movement toward the outside of the turn.
+- Countersteering requirements.
+- Possible spin.
+
+Distinguish
+
+- Power oversteer.
+- Lift off oversteer.
+- Braking oversteer.
+- Surface induced oversteer.
+
+# 40. Drifting
+
+Allow controlled sliding to emerge from tire physics.
+
+Support
+
+- Initiation.
+- Countersteering.
+- Throttle modulation.
+- Sustained drift.
+- Transition.
+- Recovery.
+- Spin out.
+
+Do not force drift behavior through arbitrary sideways movement.
+
+Use the relationship between tire slip, engine torque, steering and mass distribution.
+
+# 41. Braking physics
+
+Implement individual wheel braking.
+
+Include
+
+- Brake pedal input.
+- Brake torque.
+- Front rear brake bias.
+- Brake disc radius.
+- Brake pad friction.
+- Hydraulic response.
+- Parking brake.
+- Engine braking.
+- Regenerative braking where applicable.
+
+Braking force must remain limited by available tire grip.
+
+# 42. Stopping distance
+
+Use physics to calculate stopping distance.
+
+For an idealized constant deceleration case
+
+\[
+d=\frac{v^2}{2a}
+\]
+
+For simplified friction limited braking on level ground
+
+\[
+d\approx\frac{v^2}{2\mu g}
+\]
+
+Include additional factors
+
+- Reaction time for AI drivers.
+- Brake pressure buildup.
+- Road slope.
+- Tire condition.
+- Surface friction.
+- Vehicle load.
+- Aerodynamic drag.
+- ABS operation.
+
+Doubling speed should approximately quadruple ideal friction limited braking distance under comparable conditions.
+
+# 43. ABS
+
+Implement anti lock braking.
+
+Monitor individual wheel slip.
+
+Reduce and reapply brake torque when a wheel approaches excessive braking slip.
+
+ABS should
+
+- Preserve steering ability.
+- Reduce sustained wheel lock.
+- Adapt to surface conditions.
+- Operate independently per wheel when appropriate.
+
+Allow ABS to be disabled for older vehicles or simulation modes.
+
+# 44. Traction control
+
+Monitor driven wheel slip.
+
+Reduce excessive wheel spin through
+
+- Engine torque reduction.
+- Individual wheel braking.
+- Differential control.
+
+Allow configurable intervention strength.
+
+# 45. Electronic stability control
+
+Estimate intended vehicle motion from steering and speed.
+
+Compare expected and actual yaw behavior.
+
+Apply corrective braking or torque reduction where appropriate.
+
+Allow ESC to be disabled.
+
+# 46. Brake temperature
+
+Track brake temperature.
+
+Include
+
+- Heat generated by braking.
+- Heat capacity.
+- Cooling from airflow.
+- Ambient temperature.
+- Brake fade.
+- Recovery after cooling.
+
+Repeated high speed braking should potentially reduce braking performance.
+
+# 47. Aerodynamic drag
+
+Calculate aerodynamic drag using relative air velocity.
+
+\[
+F_d=\frac12\rho C_d A v^2
+\]
+
+Where
+
+- \(\rho\) is air density.
+- \(C_d\) is drag coefficient.
+- \(A\) is frontal area.
+- \(v\) is relative air speed.
+
+Apply drag opposite relative airflow.
+
+Include wind direction and speed.
+
+Aerodynamic drag power increases approximately with the cube of speed in still air.
+
+# 48. Aerodynamic downforce
+
+Model lift and downforce.
+
+\[
+F_{aero}=\frac12\rho C_L A v^2
+\]
+
+Define the sign convention for lift coefficient.
+
+Support
+
+- Front aerodynamic load.
+- Rear aerodynamic load.
+- Aerodynamic balance.
+- Ride height sensitivity.
+- Spoilers.
+- Splitters.
+- Diffusers.
+- Active aerodynamic elements.
+
+Downforce should increase tire normal loads and affect available grip.
+
+# 49. Crosswind
+
+Apply lateral aerodynamic forces from wind.
+
+Consider
+
+- Relative airflow.
+- Side area.
+- Vehicle orientation.
+- Center of pressure.
+- Yaw moment.
+
+Tall vehicles should generally be more sensitive to strong crosswinds.
+
+# 50. Drafting
+
+Optionally simulate reduced drag when following another vehicle closely.
+
+Use a calibrated wake model.
+
+Account for
+
+- Distance.
+- Lateral offset.
+- Vehicle size.
+- Relative speed.
+
+# 51. Rolling resistance
+
+Model rolling resistance approximately as
+
+\[
+F_{rr}=C_{rr}F_z
+\]
+
+Allow dependence on
+
+- Tire pressure.
+- Surface.
+- Tire construction.
+- Speed.
+- Temperature.
+
+Dirt and sand should generally produce different rolling resistance from smooth asphalt.
+
+# 52. Road surface physics
+
+Assign physical materials to road geometry.
+
+Support
+
+- Dry asphalt.
+- Wet asphalt.
+- Concrete.
+- Gravel.
+- Dirt.
+- Mud.
+- Sand.
+- Snow.
+- Packed snow.
+- Ice.
+- Grass.
+- Metal plates.
+- Wooden surfaces.
+- Painted road markings.
+- Cobblestone.
+- Damaged pavement.
+
+Each material should define
+
+- Longitudinal grip.
+- Lateral grip.
+- Rolling resistance.
+- Roughness.
+- Deformability.
+- Water behavior.
+- Tire noise response.
+
+# 53. Road geometry
+
+Roads must have physical geometry.
+
+Include
+
+- Straight sections.
+- Curves.
+- Intersections.
+- Roundabouts.
+- Highway ramps.
+- Bridges.
+- Tunnels.
+- Hills.
+- Banking.
+- Camber.
+- Drainage slopes.
+- Curbs.
+- Medians.
+- Shoulder areas.
+- Potholes.
+- Speed bumps.
+- Road joints.
+
+Vehicles must react to actual road orientation and elevation.
+
+# 54. Road banking
+
+Banked roads should influence cornering forces.
+
+Use surface normals and gravity correctly.
+
+A properly banked turn may allow a vehicle to corner with less lateral tire force.
+
+An adverse camber may reduce available cornering performance.
+
+# 55. Road roughness
+
+Represent small scale vertical irregularities.
+
+Use
+
+- Physical geometry.
+- Procedural height fields.
+- Calibrated surface displacement.
+- Suspension excitation.
+
+Rough roads should cause
+
+- Suspension movement.
+- Chassis vibration.
+- Changes in tire load.
+- Reduced grip under severe disturbances.
+- Steering disturbances.
+- Audible vibration.
+
+# 56. Curbs and obstacles
+
+Wheels should interact with curbs and obstacles according to geometry.
+
+Consider
+
+- Tire radius.
+- Obstacle height.
+- Approach angle.
+- Vehicle speed.
+- Suspension travel.
+- Tire compliance.
+
+Avoid wheels passing through curbs.
+
+Avoid vehicles launching unrealistically from small road details.
+
+# 57. Wet roads
+
+Simulate rainfall effects.
+
+Wet roads should alter
+
+- Tire grip.
+- Braking distance.
+- Cornering limits.
+- Surface appearance.
+- Tire noise.
+- Water displacement.
+
+Different road materials should respond differently to moisture.
+
+# 58. Hydroplaning
+
+Implement a simplified or advanced hydroplaning model.
+
+Consider
+
+- Water depth.
+- Vehicle speed.
+- Tire pressure.
+- Tread depth.
+- Tire load.
+- Tire width.
+- Surface drainage.
+
+When hydroplaning occurs, reduce effective tire contact and grip.
+
+Restore grip progressively as conditions improve.
+
+# 59. Snow and ice
+
+Snow and ice should influence
+
+- Longitudinal traction.
+- Lateral grip.
+- Braking distance.
+- Steering response.
+- Wheel spin.
+- Sliding behavior.
+
+Snow may deform under tires.
+
+Ice should generally provide substantially reduced grip.
+
+Winter tires and suitable vehicle systems should modify behavior.
+
+# 60. Mud and sand
+
+Off road surfaces should provide
+
+- Increased resistance.
+- Surface deformation.
+- Reduced or variable traction.
+- Wheel sinkage where modeled.
+- Tire digging behavior.
+- Terrain displacement.
+
+Allow vehicles to become stuck when available traction is insufficient.
+
+# 61. Soft terrain
+
+For advanced off road simulation, support
+
+- Soil compression.
+- Sinkage.
+- Shear resistance.
+- Rut formation.
+- Displaced material.
+- Terrain recovery or persistent deformation.
+
+Account for tire width, load and slip.
+
+# 62. Collision physics
+
+Implement rigid body collision detection and response.
+
+Support collisions with
+
+- Vehicles.
+- Buildings.
+- Barriers.
+- Trees.
+- Poles.
+- Walls.
+- Curbs.
+- Road surfaces.
+- Loose objects.
+- Trailers.
+- Environmental props.
+
+Use collision shapes appropriate to each object.
+
+# 63. Collision impulse
+
+Use relative velocity, mass and contact geometry to calculate collision response.
+
+Impulse is related to momentum change
+
+\[
+\mathbf{J}=\Delta\mathbf{p}
+\]
+
+Include angular effects caused by off center impacts.
+
+A collision at the corner of a vehicle should produce rotation when appropriate.
+
+# 64. Restitution
+
+Support coefficients of restitution.
+
+Restitution determines the amount of normal rebound in a simplified impact model.
+
+Use appropriate values for
+
+- Metal.
+- Rubber.
+- Concrete.
+- Plastic.
+- Glass.
+- Wood.
+
+Vehicle crashes should generally dissipate significant energy through deformation and other losses.
+
+# 65. Collision friction
+
+Include tangential contact friction.
+
+Vehicles scraping walls should experience
+
+- Frictional resistance.
+- Rotation where applicable.
+- Sliding contact.
+- Surface dependent effects.
+
+Prevent excessive sticking or unrealistic bouncing.
+
+# 66. Continuous collision detection
+
+Support continuous collision detection for fast vehicles.
+
+Prevent tunneling through
+
+- Thin walls.
+- Barriers.
+- Poles.
+- Other vehicles.
+- Roadside objects.
+
+Use swept collision shapes or other appropriate methods.
+
+# 67. Collision deformation
+
+Implement vehicle damage levels.
+
+Damage should depend on
+
+- Impact speed.
+- Relative velocity.
+- Effective mass.
+- Impact direction.
+- Contact area.
+- Structural stiffness.
+- Energy absorption.
+
+Support deformation of
+
+- Front bodywork.
+- Rear bodywork.
+- Doors.
+- Side panels.
+- Bumpers.
+- Hood.
+- Trunk.
+- Wheels.
+- Suspension.
+
+# 68. Vehicle damage effects
+
+Damage may affect
+
+- Steering alignment.
+- Wheel alignment.
+- Engine power.
+- Cooling.
+- Brake performance.
+- Suspension travel.
+- Tire condition.
+- Headlights.
+- Aerodynamic behavior.
+- Drivetrain operation.
+
+Avoid arbitrary loss of performance unrelated to the damaged component.
+
+# 69. Vehicle rollover
+
+Simulate rollover using rigid body forces and tire contact.
+
+Consider
+
+- Center of gravity.
+- Track width.
+- Lateral acceleration.
+- Suspension compression.
+- Curb impacts.
+- Side slopes.
+- Vehicle momentum.
+
+A vehicle may lift wheels or overturn under sufficient conditions.
+
+Do not automatically prevent every rollover.
+
+# 70. Airborne vehicles
+
+When all wheels lose contact
+
+- Remove ground traction forces.
+- Continue gravity.
+- Preserve momentum.
+- Preserve angular motion according to the rigid body model.
+- Apply aerodynamic forces.
+- Allow realistic landing.
+
+Throttle and braking may change wheel speed while airborne.
+
+Any resulting body rotation should follow physical reaction torques where modeled.
+
+# 71. Landing physics
+
+When a vehicle lands
+
+- Detect wheel and chassis contact.
+- Compress suspension.
+- Apply contact forces.
+- Dissipate energy.
+- Evaluate damage if limits are exceeded.
+- Avoid unstable bouncing.
+
+# 72. Vehicle stability
+
+Support realistic behavior at
+
+- Low speed.
+- High speed.
+- Reverse speed.
+- Standstill.
+- Steep inclines.
+- Sudden steering.
+- Hard braking.
+- Uneven road surfaces.
+
+Use stable low speed tire calculations.
+
+Prevent numerical jitter and creeping when parked.
+
+# 73. Parking physics
+
+Allow
+
+- Parallel parking.
+- Reverse parking.
+- Tight turns.
+- Three point turns.
+- Hill parking.
+- Parking brake use.
+- Vehicle holding.
+
+Steering geometry must work at parking speeds.
+
+# 74. Reverse driving
+
+Implement reverse gear correctly.
+
+Ensure
+
+- Correct torque direction.
+- Correct steering response.
+- Stable tire slip calculations.
+- Accurate reversing paths.
+- Appropriate reverse speed limits where applicable.
+
+# 75. Handbrake
+
+Implement parking brake behavior.
+
+For vehicles with rear wheel parking brakes, apply braking torque to the rear wheels.
+
+Handbrake use while moving may reduce rear lateral grip through combined slip.
+
+# 76. Trailer physics
+
+Support trailers and articulated vehicles.
+
+Include
+
+- Trailer mass.
+- Center of gravity.
+- Axle positions.
+- Hitch location.
+- Hitch constraints.
+- Articulation angle.
+- Trailer brakes.
+- Load distribution.
+- Sway.
+
+Allow realistic trailer motion during
+
+- Turning.
+- Braking.
+- Reversing.
+- Hills.
+- Crosswinds.
+
+# 77. Heavy vehicle physics
+
+Support buses, trucks and delivery vehicles.
+
+Include
+
+- High mass.
+- Long wheelbase.
+- Multiple axles.
+- Dual tires where appropriate.
+- Air brake response.
+- Higher center of gravity.
+- Cargo loading.
+- Increased stopping distance under relevant conditions.
+
+Heavy vehicles should accelerate and turn according to their physical characteristics.
+
+# 78. Motorcycle physics
+
+If motorcycles are supported, implement a dedicated model.
+
+Include
+
+- Two wheel contact.
+- Lean angle.
+- Countersteering.
+- Gyroscopic effects where appropriate.
+- Steering geometry.
+- Rider mass.
+- Tire profile.
+- Front and rear braking.
+- Wheelies.
+- Loss of balance.
+
+Motorcycle handling requires different constraints and control logic from cars.
+
+# 79. Bicycle physics
+
+If bicycles are supported, include
+
+- Pedal torque.
+- Gear ratios.
+- Rolling resistance.
+- Rider balance.
+- Steering.
+- Lean.
+- Tire grip.
+- Braking.
+
+# 80. Driver input
+
+Support
+
+- Keyboard.
+- Gamepad.
+- Steering wheel.
+- Accelerator pedal.
+- Brake pedal.
+- Clutch pedal.
+- Gear shifter.
+- Handbrake.
+
+Normalize inputs consistently.
+
+Implement configurable input curves.
+
+# 81. Steering input smoothing
+
+Digital controls should produce progressive steering changes.
+
+Analog controls should provide precise steering control.
+
+Limit steering rate according to
+
+- Vehicle speed.
+- Steering mechanism.
+- Input type.
+- Simulation mode.
+
+Avoid instant full lock from a single keyboard press.
+
+# 82. Force feedback
+
+For steering wheel hardware, provide
+
+- Self aligning torque.
+- Road texture.
+- Tire load changes.
+- Loss of grip cues.
+- Collision impulses.
+- Steering friction.
+- Damping.
+
+Include calibration and safe configurable force limits.
+
+# 83. Camera physics
+
+Camera movement should convey vehicle motion.
+
+Support
+
+- First person cockpit.
+- Hood camera.
+- Third person chase camera.
+- Bumper camera.
+- Rear view camera.
+
+Use smooth camera dynamics.
+
+Consider
+
+- Acceleration.
+- Braking.
+- Pitch.
+- Roll.
+- Road vibration.
+- Suspension movement.
+- Camera collision.
+
+Avoid excessive shaking.
+
+# 84. Cockpit behavior
+
+For cockpit views, include
+
+- Steering wheel animation.
+- Dashboard speed.
+- Engine RPM.
+- Gear display.
+- Warning indicators.
+- Brake indication.
+- Suspension movement cues.
+- Driver head movement.
+
+Synchronize instruments with physical simulation.
+
+# 85. Speedometer
+
+Calculate vehicle speed from physical velocity.
+
+Provide optional
+
+- Ground speed.
+- Wheel speed.
+- Engine RPM.
+- Gear.
+- Motor power.
+- Battery charge.
+- Fuel level.
+
+Wheel speed may differ from ground speed during wheel spin or lock.
+
+# 86. Fuel consumption
+
+For combustion vehicles, calculate fuel use using
+
+- Engine power.
+- RPM.
+- Load.
+- Efficiency.
+- Idle consumption.
+
+Support configurable fuel capacity.
+
+Vehicle mass may decrease as fuel is consumed.
+
+# 87. Thermal systems
+
+Model thermal behavior where useful.
+
+Include
+
+- Engine temperature.
+- Coolant temperature.
+- Oil temperature.
+- Brake temperature.
+- Tire temperature.
+- Battery temperature.
+- Motor temperature.
+
+Use heat generation, transfer and cooling.
+
+Thermal effects should influence performance gradually.
+
+# 88. Weather physics
+
+Support
+
+- Clear weather.
+- Cloudy weather.
+- Rain.
+- Heavy rain.
+- Fog.
+- Snow.
+- Wind.
+- Dust.
+- Sandstorms.
+
+Weather should affect relevant physical and visual systems.
+
+# 89. Visibility
+
+AI drivers should respond to visibility changes.
+
+Consider
+
+- Fog distance.
+- Rain intensity.
+- Night conditions.
+- Headlight coverage.
+- Road lighting.
+- Obstructions.
+
+Reduce safe driving speed when visibility is limited.
+
+# 90. Water interaction
+
+Support puddles and shallow water.
+
+Model
+
+- Splash effects.
+- Water resistance.
+- Reduced tire grip.
+- Water depth.
+- Vehicle buoyancy if deep water is supported.
+
+Buoyancy may be approximated using
+
+\[
+F_b=\rho_{water}gV_{displaced}
+\]
+
+Apply drag based on relative water velocity and submerged geometry.
+
+# 91. Traffic simulation
+
+AI traffic must obey the same fundamental vehicle physics.
+
+Support
+
+- Lane following.
+- Intersection behavior.
+- Traffic lights.
+- Yielding.
+- Overtaking.
+- Merging.
+- Parking.
+- Roundabouts.
+- Pedestrian crossings.
+- Speed limits.
+
+AI steering and braking must respect vehicle capabilities.
+
+# 92. AI driver behavior
+
+Different drivers may have different
+
+- Reaction times.
+- Desired speeds.
+- Following distances.
+- Steering smoothness.
+- Acceleration preferences.
+- Braking preferences.
+- Risk tolerance.
+
+Use physically feasible control outputs.
+
+# 93. Traffic density
+
+Support variable traffic density.
+
+Allow
+
+- Dense downtown traffic.
+- Moderate suburban traffic.
+- Heavy highway traffic.
+- Sparse rural traffic.
+- Industrial vehicle traffic.
+- Nighttime traffic.
+- Event related congestion.
+
+Traffic density should not alter the physical laws governing each vehicle.
+
+# 94. Vehicle following
+
+AI should calculate following distance using
+
+- Current speed.
+- Relative speed.
+- Reaction time.
+- Braking capability.
+- Road conditions.
+
+Avoid sudden impossible braking.
+
+Allow congestion to emerge from vehicle interactions.
+
+# 95. Pedestrian interaction
+
+Pedestrians should have physical collision representations.
+
+Vehicle interactions should account for
+
+- Relative velocity.
+- Contact geometry.
+- Momentum.
+- Animation transitions.
+
+Support crossing behavior and vehicle yielding.
+
+# 96. Road network behavior
+
+Road systems should include
+
+- Local streets.
+- Arterial roads.
+- Highways.
+- Freeways.
+- Service roads.
+- Mountain roads.
+- Dirt roads.
+- Industrial roads.
+- Parking areas.
+
+Navigation paths should match physical lane geometry.
+
+Vehicles must follow actual road elevations.
+
+# 97. Bridges and tunnels
+
+Vehicles should respond to
+
+- Bridge joints.
+- Road transitions.
+- Tunnel slopes.
+- Tunnel entrances.
+- Surface changes.
+- Lane width changes.
+
+Avoid invisible collision discontinuities.
+
+# 98. Buildings and environment
+
+Buildings should have appropriate collision geometry.
+
+Use simplified collision shapes where appropriate.
+
+Distinguish
+
+- Solid walls.
+- Glass surfaces.
+- Doors.
+- Fences.
+- Poles.
+- Street furniture.
+- Garage entrances.
+- Parking structures.
+
+Collision geometry should correspond closely to visible geometry.
+
+# 99. Street lights and nighttime driving
+
+Street lights should influence visibility.
+
+Headlights should illuminate the roadway.
+
+Support
+
+- Low beams.
+- High beams.
+- Brake lights.
+- Reverse lights.
+- Turn indicators.
+- Hazard lights.
+
+Lights should respond to vehicle state.
+
+Electrical damage may disable specific lights.
+
+# 100. Physical sound
+
+Synchronize sounds with physical quantities.
+
+Engine sound should depend on
+
+- RPM.
+- Load.
+- Throttle.
+- Gear.
+- Engine type.
+
+Tire sound should depend on
+
+- Surface.
+- Slip.
+- Speed.
+- Load.
+
+Suspension sound should depend on
+
+- Travel.
+- Impact speed.
+- Bottoming out.
+
+Collision sounds should depend on
+
+- Material.
+- Impact energy.
+- Contact type.
+
+# 101. Visual effects
+
+Synchronize visual effects with physics.
+
+Include
+
+- Tire marks.
+- Dust.
+- Water spray.
+- Smoke.
+- Gravel displacement.
+- Brake glow where appropriate.
+- Suspension movement.
+- Wheel rotation.
+- Body roll.
+- Vehicle deformation.
+
+Effects should correspond to actual events and forces.
+
+# 102. Tire marks
+
+Generate tire marks when conditions justify them.
+
+Consider
+
+- Slip ratio.
+- Slip angle.
+- Tire load.
+- Surface material.
+- Tire temperature.
+- Sliding duration.
+
+Avoid permanent marks during ordinary low slip driving.
+
+# 103. Wheel animation
+
+Wheel rotation must match simulated angular velocity.
+
+Steering animation must match actual steering angles.
+
+Suspension visuals must match physical suspension displacement.
+
+# 104. Numerical integration
+
+Use a stable physics integration method.
+
+Possible approaches include
+
+- Semi implicit Euler.
+- Verlet methods where suitable.
+- Constraint based solvers.
+- Higher order integration where justified.
+
+Use a fixed physics timestep.
+
+A starting range may be 60 to 240 physics updates per second depending on vehicle model complexity and performance requirements.
+
+Use substeps for stiff suspension or fast tire dynamics when needed.
+
+# 105. Frame rate independence
+
+Physics must remain consistent across different rendering frame rates.
+
+Support rendering at
+
+- 30 FPS.
+- 60 FPS.
+- 90 FPS.
+- 120 FPS.
+- Higher refresh rates.
+
+Use fixed time accumulation and render interpolation.
+
+Avoid multiplying forces incorrectly by frame delta.
+
+# 106. Constraint solving
+
+Use stable constraints for
+
+- Suspension.
+- Wheel joints.
+- Trailer hitches.
+- Articulated vehicles.
+- Rigid body contacts.
+
+Handle constraint limits consistently.
+
+Avoid excessive constraint stiffness that causes instability.
+
+# 107. Low speed stability
+
+Implement special handling where tire slip formulas become singular.
+
+Support a stable transition between
+
+- Static contact.
+- Rolling contact.
+- Sliding contact.
+
+Prevent jitter while vehicles are stopped on slopes.
+
+# 108. Physics precision
+
+Use appropriate numerical precision.
+
+For large worlds, support
+
+- Floating origin.
+- Local coordinate spaces.
+- Spatial partitioning.
+- Stable collision coordinates.
+
+Avoid visible jitter far from world origin.
+
+# 109. Physics performance
+
+Optimize without unnecessarily sacrificing accuracy.
+
+Use
+
+- Broad phase collision detection.
+- Spatial grids.
+- Bounding volume hierarchies.
+- Sleeping rigid bodies.
+- Physics levels of detail.
+- Adaptive simulation complexity.
+- Efficient terrain queries.
+
+Nearby player vehicles should receive detailed simulation.
+
+Distant traffic may use simplified models with consistent behavior.
+
+# 110. Determinism
+
+For replay and multiplayer systems, support reproducible simulation where practical.
+
+Record
+
+- Initial state.
+- Inputs.
+- Physics timestep.
+- Random seeds.
+- Vehicle configuration.
+- Environment state.
+
+Account for platform differences in floating point calculations.
+
+# 111. Multiplayer physics
+
+If multiplayer is supported, implement
+
+- Server authoritative state where appropriate.
+- Client prediction.
+- Reconciliation.
+- Interpolation.
+- State synchronization.
+- Latency compensation for relevant interactions.
+
+Maintain consistent vehicle physics between participants.
+
+# 112. Replay system
+
+Record enough information to replay driving sessions.
+
+Support
+
+- Position.
+- Orientation.
+- Velocity.
+- Angular velocity.
+- Driver input.
+- Wheel state.
+- Gear.
+- Engine RPM.
+- Damage.
+- Weather.
+
+Allow slow motion and camera switching.
+
+# 113. Vehicle parameter configuration
+
+Store vehicle parameters in structured configuration files.
+
+Include fields for
+
+- Mass.
+- Dimensions.
+- Center of gravity.
+- Inertia.
+- Wheelbase.
+- Track width.
+- Tire radius.
+- Tire characteristics.
+- Suspension stiffness.
+- Suspension damping.
+- Suspension travel.
+- Engine torque curve.
+- Gear ratios.
+- Final drive.
+- Brake torque.
+- Brake bias.
+- Aerodynamic coefficients.
+- Frontal area.
+- Fuel capacity.
+- Battery capacity.
+
+Use validated parameter ranges.
+
+# 114. Vehicle classes
+
+Create distinct physical configurations for
+
+- Economy cars.
+- Sedans.
+- Hatchbacks.
+- Coupes.
+- Sports cars.
+- Supercars.
+- Muscle cars.
+- SUVs.
+- Pickup trucks.
+- Vans.
+- Buses.
+- Heavy trucks.
+- Race cars.
+- Electric vehicles.
+- Hybrid vehicles.
+- Off road vehicles.
+
+Each class should differ through physical parameters.
+
+# 115. Vehicle modifications
+
+Allow modifications to affect physical behavior.
+
+Examples include
+
+- Engine upgrades.
+- Tire changes.
+- Suspension changes.
+- Brake upgrades.
+- Weight reduction.
+- Aerodynamic upgrades.
+- Differential changes.
+- Gear ratio changes.
+- Wheel size changes.
+
+Update relevant physical parameters when modifications are installed.
+
+# 116. Wheel alignment
+
+Support configurable
+
+- Camber.
+- Toe.
+- Caster.
+
+Alignment should influence tire behavior and steering response.
+
+Excessive settings may cause increased wear or reduced performance in certain conditions.
+
+# 117. Transmission efficiency
+
+Account for drivetrain losses.
+
+Use realistic efficiency ranges determined by the drivetrain model.
+
+Losses should affect delivered wheel torque and power.
+
+# 118. Mechanical reliability
+
+Optionally support
+
+- Engine overheating.
+- Brake fade.
+- Tire punctures.
+- Suspension damage.
+- Gearbox damage.
+- Battery thermal limits.
+
+Failures should arise from physical conditions, damage or configured events.
+
+# 119. Roadside impacts
+
+Street furniture should behave according to material and construction.
+
+Examples include
+
+- Flexible signs.
+- Rigid poles.
+- Guardrails.
+- Fences.
+- Trash bins.
+- Benches.
+- Road barriers.
+
+Use appropriate mass, constraints and deformation approximations.
+
+# 120. Environmental objects
+
+Movable objects should have
+
+- Mass.
+- Inertia.
+- Friction.
+- Restitution.
+- Collision shapes.
+
+Allow vehicles to transfer momentum to objects.
+
+# 121. Road material transitions
+
+Vehicles may encounter different surfaces under different wheels.
+
+Support split grip conditions.
+
+For example
+
+- Left wheels on asphalt.
+- Right wheels on gravel.
+
+Braking and acceleration should produce the appropriate yaw effects.
+
+# 122. Surface transitions
+
+Avoid abrupt unrealistic grip changes caused by noisy material detection.
+
+Use contact patch sampling or physically appropriate blending.
+
+Preserve genuine differences between distinct surfaces.
+
+# 123. Mass and power relationships
+
+Calculate realistic acceleration from available force.
+
+Acceleration should depend on
+
+- Vehicle mass.
+- Wheel torque.
+- Gear ratio.
+- Tire traction.
+- Drag.
+- Rolling resistance.
+- Road slope.
+
+A powerful vehicle may be traction limited at low speed and power limited at high speed.
+
+# 124. Top speed
+
+Determine maximum sustainable speed from force or power balance.
+
+At steady speed
+
+\[
+F_{drive}=F_{drag}+F_{rr}+F_{slope}
+\]
+
+At level road conditions, aerodynamic drag and rolling resistance dominate many high speed cases.
+
+Apply engine RPM and gearing limits where relevant.
+
+# 125. Fuel and battery energy
+
+Conserve energy across propulsion systems.
+
+Track
+
+- Fuel energy.
+- Mechanical output.
+- Electrical energy.
+- Regeneration.
+- Heat losses.
+
+Avoid creating energy through repeated acceleration and regeneration.
+
+# 126. Vehicle instrumentation
+
+Provide developer displays for
+
+- Position.
+- Speed.
+- Acceleration.
+- Yaw rate.
+- Pitch.
+- Roll.
+- Wheel loads.
+- Tire slip.
+- Tire forces.
+- Suspension travel.
+- Engine torque.
+- Wheel torque.
+- Brake torque.
+- Gear.
+- RPM.
+- Drag.
+- Downforce.
+
+# 127. Physics visualization
+
+Provide optional debug rendering of
+
+- Center of mass.
+- Contact points.
+- Surface normals.
+- Suspension rays or shapes.
+- Tire force vectors.
+- Velocity vectors.
+- Angular velocity.
+- Collision bounds.
+- Aerodynamic forces.
+- AI paths.
+
+# 128. Physical validation
+
+Include a validation suite with controlled scenarios.
+
+Check
+
+- Straight line acceleration.
+- Braking distance.
+- Constant radius cornering.
+- Slalom.
+- Lane change.
+- Skidpad.
+- Hill climb.
+- Hill start.
+- Rough road response.
+- Split grip braking.
+- Wet road braking.
+- Collision momentum.
+- Suspension settling.
+- High speed drag.
+- Rollover behavior.
+
+Compare results with measured vehicle data when available.
+
+# 129. Calibration
+
+Expose parameters for tuning.
+
+Calibrate in a logical order.
+
+1. Vehicle mass and geometry.
+2. Center of gravity.
+3. Engine and motor output.
+4. Transmission.
+5. Tire grip.
+6. Suspension.
+7. Brake performance.
+8. Aerodynamics.
+9. Damage behavior.
+
+Avoid changing unrelated values to hide defects.
+
+# 130. Realism settings
+
+Provide configurable simulation modes.
+
+## Accessible driving
+
+- Steering assistance.
+- Stability assistance.
+- Simplified tire response.
+- Forgiving input smoothing.
+
+## Simulation driving
+
+- Detailed tire physics.
+- Load transfer.
+- Mechanical drivetrain behavior.
+- Suspension geometry.
+- Thermal effects where supported.
+
+## Advanced simulation
+
+- Combined slip tires.
+- Tire temperature and wear.
+- Detailed suspension.
+- Advanced drivetrain.
+- Component damage.
+- Higher physics accuracy.
+
+All modes should preserve coherent physical behavior.
+
+# 131. Common physics errors to avoid
+
+Prevent
+
+- Instant acceleration.
+- Instant stopping.
+- Unlimited tire grip.
+- Constant speed independent of slope.
+- Unrealistic steering at high speed.
+- Vehicles rotating without torque.
+- Wheels clipping through roads.
+- Suspension exploding numerically.
+- Cars sticking to ceilings or walls without physical forces.
+- Vehicles bouncing excessively.
+- Wheels retaining grip while airborne.
+- Incorrect wheel rotation.
+- Engine RPM disconnected from drivetrain.
+- Brakes applying unlimited force.
+- Collision tunneling.
+- Frame rate dependent handling.
+- Uncontrolled numerical energy growth.
+
+# 132. Recommended simulation architecture
+
+Organize the simulation into modules.
+
+- Rigid body system.
+- Vehicle controller.
+- Wheel model.
+- Tire model.
+- Suspension system.
+- Steering system.
+- Engine or motor system.
+- Transmission.
+- Differential.
+- Brake system.
+- Aerodynamics.
+- Surface materials.
+- Collision system.
+- Damage system.
+- Thermal system.
+- AI driver.
+- Audio system.
+- Visual effects.
+- Telemetry.
+- Replay system.
+
+Use clear interfaces between modules.
+
+# 133. Physics update sequence
+
+A typical fixed physics update should perform the following operations.
+
+1. Read and normalize driver inputs.
+2. Update steering commands.
+3. Calculate engine or motor torque.
+4. Update transmission and differential state.
+5. Determine wheel contact geometry.
+6. Calculate suspension displacement and velocity.
+7. Calculate suspension forces and wheel loads.
+8. Calculate tire slip values.
+9. Calculate tire forces under combined grip limits.
+10. Update brake torque.
+11. Integrate wheel angular motion.
+12. Apply aerodynamic forces.
+13. Apply gravity.
+14. Resolve rigid body forces and contacts.
+15. Integrate vehicle motion.
+16. Update thermal and wear states.
+17. Update damage states.
+18. Publish telemetry and visual state.
+
+Adjust ordering or use iterative coupling where the selected physics model requires it.
+
+# 134. Mathematical consistency
+
+Check dimensional consistency throughout the code.
+
+Every force must have units of newtons.
+
+Every torque must have units of newton meters.
+
+Every energy value must have units of joules.
+
+Every power value must have units of watts.
+
+Avoid mixing degrees with radians.
+
+Avoid mixing kilometers per hour with meters per second.
+
+# 135. Example vehicle parameters
+
+Provide editable example configurations.
+
+## Passenger sedan
+
+- Mass around 1,300 to 1,800 kg.
+- Wheelbase around 2.5 to 2.9 m.
+- Moderate suspension stiffness.
+- Road tires.
+- Moderate aerodynamic drag.
+- Front wheel drive or rear wheel drive.
+
+## Sports car
+
+- Mass around 1,200 to 1,700 kg.
+- Lower center of gravity.
+- Firmer suspension.
+- Wider tires.
+- Strong braking capability.
+- Higher power output.
+
+## SUV
+
+- Mass around 1,800 to 2,800 kg.
+- Higher center of gravity.
+- Longer suspension travel.
+- Greater frontal area.
+- Increased rollover tendency in extreme conditions.
+
+## Heavy truck
+
+- Mass dependent on vehicle configuration and cargo.
+- Multiple axles where applicable.
+- Long wheelbase.
+- High rotational inertia.
+- Heavy duty suspension.
+- Longer stopping distances under comparable conditions.
+
+Treat these ranges as illustrative starting points and calibrate each vehicle individually.
+
+# 136. Final deliverable requirements
+
+Produce a driving simulator in which
+
+- Cars accelerate according to torque and traction.
+- Braking depends on grip and mass.
+- Steering responds to geometry and tire forces.
+- Suspension reacts to road irregularities.
+- Vehicles lean and pitch naturally.
+- Tires slide when grip is exceeded.
+- Roads influence handling.
+- Hills affect speed.
+- Weather changes grip and visibility.
+- Collisions transfer momentum.
+- Vehicle damage affects relevant systems.
+- Traffic follows physically plausible movement.
+- Vehicle classes have distinct handling.
+- Physics remains stable across frame rates.
+- All important parameters can be tuned.
+
+The result should provide believable motion during ordinary driving and extreme maneuvers.
+
+# 137. Implementation instructions
+
+Before implementation, inspect the existing game engine and identify its physics capabilities.
+
+Use the engine’s rigid body and collision systems where suitable.
+
+Implement custom vehicle components where the built in system cannot represent the required behavior.
+
+Document assumptions and approximations.
+
+Provide configuration examples and developer controls.
+
+Include a practical calibration process.
+
+Prioritize stable, correct physics foundations and progressively add advanced effects.
+
+Never present estimated parameters as measured vehicle data.
+
+Ensure that the final simulator supports both realistic everyday driving and demanding handling scenarios.
+
+**Scope:** This prompt covers the major physical systems needed for a realistic driving simulator, including advanced vehicle dynamics. A fully comprehensive simulation of every physical law would also require specialized models for fluid dynamics, material deformation, thermodynamics and tire mechanics. The prompt leaves room to implement those at the level your game needs.
